@@ -16,7 +16,9 @@ const difficultyTone = {
 };
 
 export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string) => void }) {
-  const [checkedAt, setCheckedAt] = useState(card.checkedAt);
+  // A live re-check overrides the list's value; the list's value updates when the full list arrives.
+  const [liveCheckedAt, setCheckedAt] = useState<string | null>(null);
+  const checkedAt = liveCheckedAt ?? card.checkedAt;
   const [taken, setTaken] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -137,7 +139,8 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
 
       <p className="font-mono text-[0.7rem] text-muted">
         Opened {timeAgo(card.createdAt)} · last activity {timeAgo(card.lastActivityAt)} · {card.comments}{" "}
-        {card.comments === 1 ? "comment" : "comments"} · checked {timeAgo(checkedAt)}
+        {card.comments === 1 ? "comment" : "comments"} ·{" "}
+        {checkedAt ? `checked ${timeAgo(checkedAt)}` : "checking for claims…"}
       </p>
 
       {error && (

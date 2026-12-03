@@ -32,15 +32,18 @@ export const INITIAL: Filters = {
   hideCrowded: false,
 };
 
-/** Loads issues; lazily fills "score pending" repos, then reloads once from cache (SPEC §8). */
+/**
+ * Shows a fast first answer (cached searches and claim checks), fills "score pending" repos, then loads
+ * the full, freshly checked list once (SPEC §8).
+ */
 async function fetchIssues(f: Filters, onPartial: (r: FinderResult) => void): Promise<FinderResult> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(f)) if (v !== "" && v !== false) qs.set(k, String(v));
-  const first = await api<FinderResult>(`/api/issues?${qs}`);
-  if (first.pendingRepos.length === 0) return first;
+  const first = await api<FinderResult>(`/api/issues?${qs}&phase=fast`);
+  if (first.complete && first.pendingRepos.length === 0) return first;
   onPartial(first);
   await mapLimit(first.pendingRepos, 4, (repo) => api(`/api/repo-stats/${repo}`).catch(() => null));
-  return api<FinderResult>(`/api/issues?${qs}`);
+  return api<FinderResult>(`/api/issues?${qs}&phase=full`);
 }
 
 export function Finder({ languages, topics }: { languages: string[]; topics: string[] }) {
@@ -56,6 +59,7 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
         .finally(() => setLoading(false)),
     [],
   );
+  const checking = loading && result?.issues.some((i) => i.checkedAt === null);
 
   useEffect(() => {
     void run(INITIAL);
@@ -101,6 +105,7 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
                 .map(([k, n]) => `${n} ${HIDDEN_LABELS[k] ?? k}`)
                 .join(", ")}.`}
             {result.topicFallback && " None matched your starred topics, so this shows all issues."}
+            {checking && " Checking each issue for claims and linked PRs…"}
           </p>
         )}
         {loading && !result && (

@@ -55,7 +55,7 @@ describe("cron auth", () => {
 });
 
 describe("GET /api/cron/refresh-stats", () => {
-  it("recomputes the most-viewed repos with the app token", async () => {
+  it("warms the search for the most common languages, then recomputes the most-viewed repos, with the app token", async () => {
     await signIn(env);
     await env.c.repos.impressions.record(
       env.auth.userId!,
@@ -69,8 +69,16 @@ describe("GET /api/cron/refresh-stats", () => {
     );
     env.tokens.length = 0;
     const res = await cron(cronRefresh, "Bearer cron-secret");
-    expect(await res.json()).toEqual({ refreshed: 1, failed: 1, remaining: 0 });
-    expect(env.tokens).toEqual(["app-token"]);
+    expect(await res.json()).toEqual({
+      refreshed: 1,
+      failed: 1,
+      remaining: 0,
+      search: { warmed: 1, failed: 0 },
+    });
+    expect(env.tokens).toEqual(["app-token", "app-token"]);
+    expect(
+      env.gh.calls.filter((c) => c.includes("/search/issues")).map((c) => c.includes("TypeScript")),
+    ).toEqual([true]);
     expect(await env.c.repos.repoStats.get("good/repo")).not.toBeNull();
   });
 

@@ -52,13 +52,22 @@ const { user } = await c.repos.users.upsertFromGithub({
   accessTokenEnc: "unused",
 });
 const gh = new GitHubClient({ token: process.env.GITHUB_TOKEN, etagCache, fetch: countingFetch });
-const q = finderQuerySchema.parse({ tab: "all", lang });
-for (const run of ["cold", "warm"]) {
+// What a browser does: a fast first answer, then the full one. Run twice: cold cache, then warm.
+for (const [run, phase] of [
+  ["cold fast (first cards)", "fast"],
+  ["cold full", "full"],
+  ["warm fast", "fast"],
+  ["warm full", "full"],
+] as const) {
   calls.clear();
   const t0 = performance.now();
-  const r = await c.services.finder.find({ ...user, languages: [lang] }, gh, q);
+  const r = await c.services.finder.find(
+    { ...user, languages: [lang] },
+    gh,
+    finderQuerySchema.parse({ tab: "all", lang, phase }),
+  );
   console.log(
-    `${run}: ${Math.round(performance.now() - t0)} ms, ${r.issues.length} issues, ${r.pendingRepos.length} repos still computing`,
+    `${run}: ${Math.round(performance.now() - t0)} ms, ${r.issues.length} issues, ${r.pendingRepos.length} repos still computing, ${r.issues.filter((i) => !i.checkedAt).length} unchecked`,
   );
   for (const [k, v] of [...calls].sort((a, b) => b[1].ms - a[1].ms).slice(0, 6))
     console.log(`  ${v.n} × ${k}  (${Math.round(v.ms)} ms total)`);

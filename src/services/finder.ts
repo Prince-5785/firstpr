@@ -17,6 +17,10 @@ import { repoHiddenReason, type RepoStatsService } from "./repoStats";
 export const BEGINNER_LABELS = ["good first issue", "beginner", "easy", "first-timers-only"];
 export const EXTRA_LABELS = ["help wanted"];
 export const SEARCH_TTL_MS = 10 * 60_000;
+/** The fast first response accepts searches up to this old: the 6-hourly cron keeps common languages warm. */
+export const STALE_SEARCH_MS = 7 * 3_600_000;
+/** Languages whose default search the cron re-runs. */
+export const WARM_LANGUAGES = 10;
 const SIGNAL_CHECK_LIMIT = 40;
 const RESULT_LIMIT = 30;
 
@@ -39,6 +43,9 @@ export const finderQuerySchema = z.object({
     .union([z.boolean(), z.enum(["true", "false", "1", "0"])])
     .transform((v) => v === true || v === "true" || v === "1")
     .default(false),
+  // "fast": stale-OK searches, cached repo stats and cached claim checks only, so cards show at once; the browser then asks
+  // for "full". API clients that send nothing get "full", the complete answer.
+  phase: z.enum(["fast", "full"]).default("full"),
 });
 export type FinderQuery = z.infer<typeof finderQuerySchema>;
 
@@ -64,7 +71,8 @@ export interface IssueCard {
   stars: number | null;
   topics: string[];
   lastActivityAt: string;
-  checkedAt: string;
+  /** null: claims and linked PRs not checked yet (fast phase). */
+  checkedAt: string | null;
   demoted: boolean;
 }
 
@@ -74,12 +82,18 @@ export interface FinderResult {
   hidden: Record<string, number>;
   languages: string[];
   topicFallback: boolean;
+  /** false: some searches were stale or some cards unchecked; ask again with phase=full. */
+  complete: boolean;
 }
 
 export function buildSearchQuery(lang: string, labels: string[], now: Date): string {
   const since = new Date(now.getTime() - 60 * 86_400_000).toISOString().slice(0, 10);
   const labelQ = labels.map((l) => `"${l}"`).join(",");
   return `is:issue is:open no:assignee -linked:pr archived:false label:${labelQ} language:"${lang}" updated:>${since}`;
+}
+
+function searchKey(lang: string, labelSet: FinderQuery["labels"]): string {
+  return `issues:v1:${lang.toLowerCase()}:${labelSet}`;
 }
 
 function labelNames(issue: GhIssue): string[] {
@@ -96,19 +110,44 @@ export class FinderService {
     private readonly logger: Logger,
   ) {}
 
-  private async search(gh: GitHubClient, lang: string, labelSet: FinderQuery["labels"]): Promise<GhIssue[]> {
+  private async search(
+    gh: GitHubClient,
+    lang: string,
+    labelSet: FinderQuery["labels"],
+    maxAgeMs = SEARCH_TTL_MS,
+  ): Promise<{ items: GhIssue[]; fresh: boolean }> {
+    const now = this.clock.now();
+    const hit = await this.cache.getSearch<GhIssue[]>(searchKey(lang, labelSet), maxAgeMs, now);
+    if (hit) return { items: hit.value, fresh: now.getTime() - hit.fetchedAt.getTime() <= SEARCH_TTL_MS };
+    return { items: await this.fetchSearch(gh, lang, labelSet), fresh: true };
+  }
+
+  private async fetchSearch(gh: GitHubClient, lang: string, labelSet: FinderQuery["labels"]) {
     const now = this.clock.now();
     const labels = labelSet === "all" ? [...BEGINNER_LABELS, ...EXTRA_LABELS] : BEGINNER_LABELS;
-    const key = `issues:v1:${lang.toLowerCase()}:${labelSet}`;
-    const hit = await this.cache.getSearch<GhIssue[]>(key, SEARCH_TTL_MS, now);
-    if (hit) return hit.value;
     const q = encodeURIComponent(buildSearchQuery(lang, labels, now));
     const res = await gh.getOrNull<GhSearchResult<GhIssue>>(
       `/search/issues?q=${q}&sort=updated&order=desc&per_page=50`,
     );
     const items = res?.items ?? [];
-    await this.cache.putSearch(key, items, now);
+    await this.cache.putSearch(searchKey(lang, labelSet), items, now);
     return items;
+  }
+
+  /** Cron: re-run the default search for the given languages so the fast phase rarely waits on GitHub. */
+  async warm(gh: GitHubClient, languages: string[]): Promise<{ warmed: number; failed: number }> {
+    let warmed = 0;
+    let failed = 0;
+    for (const lang of languages) {
+      try {
+        await this.fetchSearch(gh, lang, "beginner");
+        warmed++;
+      } catch (err) {
+        failed++;
+        this.logger.warn("search warm failed", { lang, err });
+      }
+    }
+    return { warmed, failed };
   }
 
   async find(user: User, gh: GitHubClient, q: FinderQuery): Promise<FinderResult> {
@@ -117,11 +156,14 @@ export class FinderService {
     const hidden: Record<string, number> = {};
     const hide = (reason: string) => (hidden[reason] = (hidden[reason] ?? 0) + 1);
     if (languages.length === 0)
-      return { issues: [], pendingRepos: [], hidden, languages, topicFallback: false };
+      return { issues: [], pendingRepos: [], hidden, languages, topicFallback: false, complete: true };
 
-    const results = await Promise.all(languages.map((l) => this.search(gh, l, q.labels)));
+    const fast = q.phase === "fast";
+    const results = await Promise.all(
+      languages.map((l) => this.search(gh, l, q.labels, fast ? STALE_SEARCH_MS : SEARCH_TTL_MS)),
+    );
     const byUrl = new Map<string, GhIssue>();
-    for (const issue of results.flat()) {
+    for (const issue of results.flatMap((r) => r.items)) {
       if (issue.pull_request || issue.state !== "open") continue;
       if (issue.assignee || (issue.assignees?.length ?? 0) > 0) {
         hide("assigned");
@@ -133,7 +175,7 @@ export class FinderService {
     const stats = await this.repoStats.getOrCompute(
       gh,
       issues.map((i) => repoFromApiUrl(i.repository_url)),
-      FINDER_SYNC_REPOS,
+      fast ? 0 : FINDER_SYNC_REPOS,
     );
 
     // Repo-level hard filters, then a preliminary repo-only score to pick which issues get a timeline check.
@@ -156,20 +198,20 @@ export class FinderService {
     const signals = await this.signals.signalsFor(
       gh,
       checked.map((c) => ({ url: issueUrl(c.repo, c.issue.number), repo: c.repo, number: c.issue.number })),
+      fast ? 0 : undefined,
     );
 
     const cards: IssueCard[] = [];
     for (const c of checked) {
       const url = issueUrl(c.repo, c.issue.number);
       const sig = signals.get(url);
-      if (!sig) continue;
-      if (sig.signals.linkedOpenPr) {
+      if (sig?.signals.linkedOpenPr) {
         hide("linked_pr");
         continue;
       }
-      const lastActivity = sig.signals.lastCommentAt ?? c.issue.updated_at;
+      const lastActivity = sig?.signals.lastCommentAt ?? c.issue.updated_at;
       const scored = c.stats
-        ? this.score(c.issue, c.stats, sig.signals.recentClaim, now, lastActivity)
+        ? this.score(c.issue, c.stats, sig?.signals.recentClaim ?? null, now, lastActivity)
         : null;
       cards.push({
         url,
@@ -190,7 +232,9 @@ export class FinderService {
           comments: c.issue.comments,
           repoSizeKb: c.stats?.sizeKb ?? 0,
         }),
-        competition: { claimants: sig.signals.claimants.length, crowded: isCrowded(sig.signals) },
+        competition: sig
+          ? { claimants: sig.signals.claimants.length, crowded: isCrowded(sig.signals) }
+          : { claimants: 0, crowded: false },
         license: c.stats?.licenseSpdx ?? null,
         noLicense: c.stats ? !c.stats.hasLicense : false,
         aiPolicy: c.stats?.aiPolicy ?? null,
@@ -198,7 +242,11 @@ export class FinderService {
         stars: c.stats?.stars ?? null,
         topics: c.stats?.topics ?? [],
         lastActivityAt: lastActivity,
-        checkedAt: sig.checkedAt instanceof Date ? sig.checkedAt.toISOString() : String(sig.checkedAt),
+        checkedAt: !sig
+          ? null
+          : sig.checkedAt instanceof Date
+            ? sig.checkedAt.toISOString()
+            : String(sig.checkedAt),
         demoted: false,
       });
     }
@@ -251,7 +299,8 @@ export class FinderService {
     );
     const pendingRepos = [...new Set(ranked.filter((c) => c.pending).map((c) => c.repo))];
     this.logger.debug("finder", { user: user.id, shown: ranked.length, hidden });
-    return { issues: ranked, pendingRepos, hidden, languages, topicFallback };
+    const complete = results.every((r) => r.fresh) && ranked.every((c) => c.checkedAt !== null);
+    return { issues: ranked, pendingRepos, hidden, languages, topicFallback, complete };
   }
 
   score(issue: GhIssue, s: RepoStats, recentClaim: boolean | null, now: Date, lastActivity?: string) {

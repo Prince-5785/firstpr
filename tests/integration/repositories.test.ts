@@ -87,6 +87,14 @@ describe("UsersRepo", () => {
     await expect(users.updateProfile(u.id, { difficulty: "extreme" as never })).rejects.toThrow();
   });
 
+  it("ranks the most common languages across users", async () => {
+    const [a, b, c] = [await user("a"), await user("b"), await user("c")];
+    await users.updateProfile(a.id, { languages: ["Go", "Rust"] });
+    await users.updateProfile(b.id, { languages: ["Go", "Python"] });
+    await users.updateProfile(c.id, { languages: ["Python", "Go"] });
+    expect(await users.topLanguages(2)).toEqual(["Go", "Python"]);
+  });
+
   it("lists digest recipients: opted in, has email and watchlist, not mailed in 6 days", async () => {
     const a = await user("a");
     const b = await user("b");

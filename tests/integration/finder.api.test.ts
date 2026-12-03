@@ -3,7 +3,7 @@ import { GET as getIssues } from "@/app/api/issues/route";
 import { GET as getRepoStats } from "@/app/api/repo-stats/[owner]/[repo]/route";
 import { GET as getStatus } from "@/app/api/issue-status/[owner]/[repo]/[n]/route";
 import type { Db } from "@/lib/db/types";
-import { FINDER_SYNC_REPOS, type FinderResult } from "@/services/finder";
+import { FINDER_SYNC_REPOS, SEARCH_TTL_MS, STALE_SEARCH_MS, type FinderResult } from "@/services/finder";
 import { buildTestContainer, params, req, signIn, type TestEnv } from "../helpers/container";
 import { createTestDb, resetDb } from "../helpers/db";
 import { finderScenario, issueRoute, repoRoutes, timelineRoute } from "../helpers/scenario";
@@ -149,6 +149,61 @@ describe("GET /api/issues (SPEC F2)", () => {
     expect(r.issues).toHaveLength(22);
     expect(r.pendingRepos).toHaveLength(22 - FINDER_SYNC_REPOS);
     expect(r.issues.filter((i) => i.pending).every((i) => i.score === null)).toBe(true);
+  });
+});
+
+describe("GET /api/issues phase=fast (first cards before claim checks)", () => {
+  const searches = () => env.gh.calls.filter((c) => c.includes("/search/issues")).length;
+  const timelines = () => env.gh.calls.filter((c) => c.includes("/timeline")).length;
+  const later = (ms: number) => (env.clock.current = new Date(env.clock.current.getTime() + ms));
+
+  it("skips timeline fetches, marks cards unchecked and incomplete; full then checks and hides", async () => {
+    await signIn(env);
+    const fast = await find("tab=all&phase=fast");
+    expect(timelines()).toBe(0);
+    expect(fast.complete).toBe(false);
+    expect(fast.issues.every((i) => i.checkedAt === null)).toBe(true);
+    // No repo stats computed yet: every card is "score pending" and the browser fills the repos.
+    expect(env.gh.calls.some((c) => c.startsWith("GET /repos/") && !c.includes("/timeline"))).toBe(false);
+    expect(fast.issues.every((i) => i.pending && i.score === null)).toBe(true);
+    expect(fast.pendingRepos.sort()).toEqual(["closed/door", "dead/repo", "good/repo", "old/archive"]);
+    // Unchecked: the linked-PR issue still shows, with no claimants yet.
+    const good = (r: FinderResult) =>
+      r.issues
+        .filter((i) => i.repo === "good/repo")
+        .map((i) => i.number)
+        .sort();
+    expect(good(fast)).toEqual([1, 3, 4]);
+    expect(fast.issues.find((i) => i.number === 4)!.competition).toEqual({ claimants: 0, crowded: false });
+
+    const full = await find("tab=all&phase=full");
+    expect(full.complete).toBe(true);
+    expect(good(full)).toEqual([1, 4]);
+    expect(full.issues.some((i) => i.repo !== "good/repo")).toBe(false);
+    expect(full.issues.every((i) => i.checkedAt !== null)).toBe(true);
+    // A later fast load uses the cached checks and is already complete.
+    expect((await find("tab=all&phase=fast")).complete).toBe(true);
+  });
+
+  it("serves a stale search (cron-warmed) fast, and refreshes it on full", async () => {
+    await signIn(env);
+    await find("tab=all&phase=full");
+    expect(searches()).toBe(1);
+    later(SEARCH_TTL_MS + 60_000);
+    const fast = await find("tab=all&phase=fast");
+    expect(searches()).toBe(1);
+    expect(fast.complete).toBe(false);
+    expect(fast.issues.length).toBeGreaterThan(0);
+    await find("tab=all&phase=full");
+    expect(searches()).toBe(2);
+    later(STALE_SEARCH_MS + 60_000);
+    await find("tab=all&phase=fast");
+    expect(searches()).toBe(3);
+  });
+
+  it("rejects an unknown phase", async () => {
+    await signIn(env);
+    expect((await getIssues(req("/api/issues?phase=slow"))).status).toBe(400);
   });
 });
 

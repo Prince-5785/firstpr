@@ -36,6 +36,7 @@ export class IssueSignalsService {
   async signalsFor(
     gh: GitHubClient,
     issues: { url: string; repo: string; number: number }[],
+    maxFetch = Infinity,
   ): Promise<Map<string, { signals: IssueSignals; checkedAt: Date }>> {
     const now = this.clock.now();
     const cached = await this.cache.getSignals<IssueSignals>(
@@ -45,7 +46,7 @@ export class IssueSignalsService {
     );
     const out = new Map<string, { signals: IssueSignals; checkedAt: Date }>();
     for (const [url, hit] of cached) out.set(url, { signals: hit.value, checkedAt: hit.fetchedAt });
-    const missing = issues.filter((i) => !out.has(i.url));
+    const missing = issues.filter((i) => !out.has(i.url)).slice(0, maxFetch);
     await Promise.all(
       missing.map(async (i) => {
         const signals = analyseTimeline(await this.fetchTimeline(gh, i.repo, i.number), now, i.repo);

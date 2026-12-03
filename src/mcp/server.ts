@@ -52,6 +52,7 @@ export function createMcpServer({ c, gh, user }: McpContext): McpServer {
           tab: "all",
           labels: "beginner",
           hideCrowded: false,
+          phase: "full",
           topic: args.topic,
           difficulty: args.difficulty,
           minScore: args.minScore,

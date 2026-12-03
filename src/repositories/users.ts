@@ -152,6 +152,16 @@ export class UsersRepo {
     return rows.length > 0;
   }
 
+  /** The languages most users picked, most common first (the cron warms their searches). */
+  async topLanguages(limit: number): Promise<string[]> {
+    const rows = await this.db.query<{ lang: string }>(
+      `select lang from users, unnest(languages) as lang
+       group by lang order by count(*) desc, lang limit $1`,
+      [limit],
+    );
+    return rows.map((r) => r.lang);
+  }
+
   /** Opted-in users with a confirmed email and a non-empty watchlist, not mailed in the last 6 days. */
   async listDigestRecipients(now: Date): Promise<User[]> {
     const rows = await this.db.query<Row>(
