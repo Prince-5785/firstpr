@@ -11,15 +11,27 @@ const parts = (p: number[], d: string[]): ScorePart[] => {
     ["issueFreshness", "Issue freshness", 35],
     ["communityFiles", "Community files", 10],
   ];
-  return rows.map(([key, label, weight], i) => ({
-    key,
-    label,
-    weight,
-    value: p[i]! / weight,
-    points: p[i]!,
-    detail: d[i]!,
-    enoughData: i !== 3 || p[i]! > 0,
-  }));
+  return [
+    ...rows.map(([key, label, weight], i) => ({
+      key,
+      label,
+      weight,
+      value: p[i]! / weight,
+      points: p[i]!,
+      detail: d[i]!,
+      enoughData: i !== 3 || p[i]! > 0,
+    })),
+    // Real cards always include it; its weight is 0 since the backtest (shown as "not counted").
+    {
+      key: "noRecentClaim",
+      label: "No recent claim",
+      weight: 0,
+      value: 1,
+      points: 0,
+      detail: "Nobody claimed it in the last 14 days",
+      enoughData: true,
+    },
+  ];
 };
 
 /**

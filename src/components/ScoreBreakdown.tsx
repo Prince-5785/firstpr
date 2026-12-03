@@ -91,20 +91,30 @@ export function ScoreBreakdown({
                     {p.detail}
                   </td>
                   <td className="py-2">
-                    <div className="flex items-center justify-end gap-2">
-                      <div
-                        className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2 sm:w-24"
-                        aria-hidden="true"
+                    {p.weight === 0 ? (
+                      // Weight 0: the backtest found this signal didn't help (DECISIONS #17); shown, not scored.
+                      <span
+                        className="block text-right font-mono text-xs whitespace-nowrap text-muted"
+                        title="Shown for information. The backtest found it didn't predict merges, so it adds no points."
                       >
-                        <div
-                          className="h-full rounded-full bg-teal"
-                          style={{ width: `${p.weight ? Math.min(100, (p.points / p.weight) * 100) : 0}%` }}
-                        />
-                      </div>
-                      <span className="w-14 text-right font-mono text-xs whitespace-nowrap text-body tabular-nums">
-                        {p.points}/{p.weight}
+                        not counted
                       </span>
-                    </div>
+                    ) : (
+                      <div className="flex items-center justify-end gap-2">
+                        <div
+                          className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2 sm:w-24"
+                          aria-hidden="true"
+                        >
+                          <div
+                            className="h-full rounded-full bg-teal"
+                            style={{ width: `${Math.min(100, (p.points / p.weight) * 100)}%` }}
+                          />
+                        </div>
+                        <span className="w-14 text-right font-mono text-xs whitespace-nowrap text-body tabular-nums">
+                          {p.points}/{p.weight}
+                        </span>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
