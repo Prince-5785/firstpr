@@ -70,7 +70,7 @@ export function buildTestContainer(
     TOKEN_ENCRYPTION_KEY: TEST_KEY,
     AUTH_SECRET: "test-auth-secret-0123456789",
     CRON_SECRET: "cron-secret",
-    ADMIN_LOGINS: "admin",
+    ADMIN_GITHUB_IDS: String(Math.abs(hashCode("admin"))),
     APP_URL: "https://firstpr.test",
     GITHUB_APP_TOKEN: "app-token",
     ...configOverrides,

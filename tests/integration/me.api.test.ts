@@ -8,6 +8,8 @@ import {
 } from "@/app/api/me/saved/route";
 import { GET as getProfile, PATCH as patchProfile } from "@/app/api/me/profile/route";
 import { DELETE as delWatch, GET as getWatch, POST as postWatch } from "@/app/api/me/watchlist/route";
+import { GET as verifyGet, POST as verifyPost } from "@/app/api/verify-email/route";
+import { EMAIL_LINK_TTL_MS } from "@/services/profile";
 import type { Db } from "@/lib/db/types";
 import type { GhIssue } from "@/lib/github/types";
 import { buildTestContainer, req, signIn, type TestEnv } from "../helpers/container";
@@ -252,6 +254,72 @@ describe("profile (SPEC F1)", () => {
     expect((await patchProfile(req("/x", { method: "PATCH", body: { difficulty: "extreme" } }))).status).toBe(
       400,
     );
+  });
+});
+
+describe("digest email confirmation", () => {
+  const setEmail = async (email: string) =>
+    (await patchProfile(req("/x", { method: "PATCH", body: { email } }))).json();
+  const linkIn = (html: string) => {
+    const m = /href="([^"]*\/api\/verify-email\?[^"]*)"/.exec(html);
+    if (!m) throw new Error("no confirmation link in email");
+    return m[1]!.replaceAll("&amp;", "&");
+  };
+  const follow = async (url: string) => {
+    const res = await verifyGet(req(url.replace("https://firstpr.test", "")));
+    expect(res.status).toBe(303);
+    return res.headers.get("location");
+  };
+
+  it("the GitHub sign-in email counts as confirmed", async () => {
+    await signIn(env);
+    expect((await (await getProfile(req("/api/me/profile"))).json()).profile.emailVerified).toBe(true);
+  });
+
+  it("a typed-in address gets a link; following it confirms only that address", async () => {
+    await signIn(env);
+    const body = await setEmail("new@b.co");
+    expect(body).toMatchObject({
+      confirmationSent: true,
+      profile: { email: "new@b.co", emailVerified: false },
+    });
+    expect(env.sent).toHaveLength(1);
+    expect(env.sent[0]!.to).toBe("new@b.co");
+    const link = linkIn(env.sent[0]!.html);
+
+    // Tampered token, then a link for an address that is no longer current.
+    expect(await follow(link.replace(/t=[^&]+/, "t=bad"))).toBe(
+      "https://firstpr.test/watchlist?email=invalid",
+    );
+    await setEmail("other@b.co");
+    expect(await follow(link)).toBe("https://firstpr.test/watchlist?email=invalid");
+    expect((await (await getProfile(req("/api/me/profile"))).json()).profile.emailVerified).toBe(false);
+
+    const good = linkIn(env.sent[1]!.html);
+    expect(await follow(good)).toBe("https://firstpr.test/watchlist?email=confirmed");
+    expect((await (await getProfile(req("/api/me/profile"))).json()).profile.emailVerified).toBe(true);
+    // Saving the same address again keeps it confirmed and sends nothing.
+    expect((await setEmail("OTHER@b.co")).confirmationSent).toBe(false);
+    expect(env.sent).toHaveLength(2);
+  });
+
+  it("expired links are refused", async () => {
+    await signIn(env);
+    await setEmail("new@b.co");
+    env.clock.current = new Date(env.clock.current.getTime() + EMAIL_LINK_TTL_MS + 1000);
+    expect(await follow(linkIn(env.sent[0]!.html))).toBe("https://firstpr.test/watchlist?email=invalid");
+  });
+
+  it("resend: needs sign-in and an unconfirmed address", async () => {
+    const resend = () => verifyPost(req("/x", { method: "POST", body: {} }));
+    expect((await resend()).status).toBe(401);
+    await signIn(env);
+    expect((await resend()).status).toBe(400); // already confirmed
+    await setEmail("new@b.co");
+    expect(await (await resend()).json()).toEqual({ sent: true });
+    expect(env.sent).toHaveLength(2);
+    await patchProfile(req("/x", { method: "PATCH", body: { email: null } }));
+    expect((await resend()).status).toBe(400);
   });
 });
 

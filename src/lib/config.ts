@@ -15,7 +15,8 @@ const schema = z.object({
   /** Defaults per provider: claude-opus-5-5 or gemini-3.5-flash-lite. */
   LLM_MODEL: z.string().optional(),
   CRON_SECRET: z.string().optional(),
-  ADMIN_LOGINS: z.string().default(""),
+  /** GitHub numeric user ids (never change, unlike logins) allowed on /admin/stats. */
+  ADMIN_GITHUB_IDS: z.string().default(""),
   RESEND_API_KEY: z.string().optional(),
   DIGEST_FROM_EMAIL: z.string().default("FirstPR <digest@firstpr.dev>"),
   APP_URL: z.string().url().default("http://localhost:3000"),
@@ -54,10 +55,11 @@ export function requireValue<K extends keyof AppConfig>(
   return value as NonNullable<AppConfig[K]>;
 }
 
-export function adminLogins(config: AppConfig): Set<string> {
+/** Admin GitHub ids from ADMIN_GITHUB_IDS. Ids, not logins: a renamed login can be registered by someone else. */
+export function adminGithubIds(config: AppConfig): Set<string> {
   return new Set(
-    config.ADMIN_LOGINS.split(",")
-      .map((s) => s.trim().toLowerCase())
-      .filter(Boolean),
+    config.ADMIN_GITHUB_IDS.split(",")
+      .map((s) => s.trim())
+      .filter((s) => /^\d+$/.test(s)),
   );
 }

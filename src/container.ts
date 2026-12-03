@@ -79,7 +79,13 @@ export function createContainer(deps: ContainerDeps) {
       repos.repoStats,
       clock,
     ),
-    profile: new ProfileService(repos.users),
+    profile: new ProfileService(repos.users, {
+      mailer: deps.mailer,
+      clock,
+      logger,
+      appUrl: config.APP_URL,
+      secret: config.AUTH_SECRET ?? config.CRON_SECRET ?? "",
+    }),
     watchlist: new WatchlistService(repos.watchlist),
     digest: new DigestService(
       repos.users,

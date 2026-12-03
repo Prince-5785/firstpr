@@ -1,14 +1,25 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import { CircleCheck, Eye, MailWarning } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "./api";
 
-export function Watchlist({ email, digestOptIn }: { email: string | null; digestOptIn: boolean }) {
+export type EmailStatus = "none" | "confirmed" | "pending";
+
+export function Watchlist({
+  email,
+  emailVerified,
+  digestOptIn,
+}: {
+  email: string | null;
+  emailVerified: boolean;
+  digestOptIn: boolean;
+}) {
   const [repos, setRepos] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [mail, setMail] = useState(email ?? "");
   const [optIn, setOptIn] = useState(digestOptIn);
+  const [saved, setSaved] = useState({ email, verified: emailVerified });
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -37,15 +48,41 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
   async function saveDigest() {
     setMsg(null);
     try {
-      await api("/api/me/profile", {
+      const r = await api<{
+        profile: { email: string | null; emailVerified: boolean };
+        confirmationSent: boolean;
+      }>("/api/me/profile", {
         method: "PATCH",
         body: { digestOptIn: optIn, email: mail.trim() || null },
       });
-      setMsg("Saved.");
+      setSaved({ email: r.profile.email, verified: r.profile.emailVerified });
+      if (r.confirmationSent)
+        setMsg(
+          `Saved. We sent a confirmation link to ${r.profile.email}. The digest starts once you confirm.`,
+        );
+      else if (r.profile.email && !r.profile.emailVerified)
+        setMsg("Saved. This address isn't confirmed yet, so no digest is sent. Use “Resend link”.");
+      else setMsg("Saved.");
     } catch (e) {
       setMsg((e as Error).message);
     }
   }
+  async function resend() {
+    setMsg(null);
+    try {
+      await api("/api/verify-email", { method: "POST", body: {} });
+      setMsg(`We sent a new confirmation link to ${saved.email}.`);
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
+  }
+  // Status of the address as saved; while the field is being edited it doesn't apply yet.
+  const emailStatus: EmailStatus =
+    !saved.email || saved.email.toLowerCase() !== mail.trim().toLowerCase()
+      ? "none"
+      : saved.verified
+        ? "confirmed"
+        : "pending";
 
   return (
     <WatchlistView
@@ -59,6 +96,8 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
       optIn={optIn}
       onOptIn={setOptIn}
       onSaveDigest={saveDigest}
+      emailStatus={emailStatus}
+      onResend={() => void resend()}
       msg={msg}
     />
   );
@@ -76,6 +115,8 @@ export function WatchlistView({
   optIn,
   onOptIn,
   onSaveDigest,
+  emailStatus = "none",
+  onResend,
   msg,
 }: {
   repos: string[];
@@ -88,6 +129,8 @@ export function WatchlistView({
   optIn: boolean;
   onOptIn: (v: boolean) => void;
   onSaveDigest: () => void;
+  emailStatus?: EmailStatus;
+  onResend?: () => void;
   msg: string | null;
 }) {
   return (
@@ -162,7 +205,32 @@ export function WatchlistView({
           value={mail}
           onChange={(e) => onMail(e.target.value)}
           placeholder="you@example.com"
+          autoComplete="email"
+          spellCheck={false}
+          aria-describedby={emailStatus === "none" ? undefined : "email-status"}
         />
+        {emailStatus === "confirmed" && (
+          <p
+            id="email-status"
+            className="flex items-center gap-1.5 text-sm text-emerald-700 dark:text-emerald-300"
+          >
+            <CircleCheck className="size-4 shrink-0" aria-hidden="true" /> Confirmed
+          </p>
+        )}
+        {emailStatus === "pending" && (
+          <p
+            id="email-status"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-amber-800 dark:text-amber-300"
+          >
+            <MailWarning className="size-4 shrink-0" aria-hidden="true" />
+            Not confirmed yet. Check your inbox; no digest is sent until you confirm.
+            {onResend && (
+              <button type="button" className="link text-sm" onClick={onResend}>
+                Resend link
+              </button>
+            )}
+          </p>
+        )}
         <button className="btn-primary" onClick={onSaveDigest} disabled={optIn && !mail}>
           Save digest settings
         </button>

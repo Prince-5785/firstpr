@@ -8,6 +8,8 @@ export interface User {
   login: string;
   avatarUrl: string | null;
   email: string | null;
+  /** When the email was confirmed; null = digest is not sent to it. */
+  emailVerifiedAt: Date | null;
   languages: string[];
   topics: string[];
   difficulty: DifficultyPref;
@@ -25,6 +27,7 @@ interface Row {
   github_login: string;
   avatar_url: string | null;
   email: string | null;
+  email_verified_at: Date | null;
   languages: string[];
   topics: string[];
   difficulty: DifficultyPref;
@@ -42,6 +45,7 @@ const toUser = (r: Row): User => ({
   login: r.github_login,
   avatarUrl: r.avatar_url,
   email: r.email,
+  emailVerifiedAt: r.email_verified_at,
   languages: r.languages,
   topics: r.topics,
   difficulty: r.difficulty,
@@ -75,12 +79,15 @@ export class UsersRepo {
     accessTokenEnc: string;
   }): Promise<{ user: User; created: boolean }> {
     const rows = await this.db.query<Row & { inserted: boolean }>(
-      `insert into users (github_id, github_login, avatar_url, email, access_token_enc)
-       values ($1, $2, $3, $4, $5)
+      // GitHub only exposes verified addresses, so an email taken from GitHub counts as confirmed.
+      `insert into users (github_id, github_login, avatar_url, email, email_verified_at, access_token_enc)
+       values ($1, $2, $3, $4, case when $4::text is not null then now() end, $5)
        on conflict (github_id) do update set
          github_login = excluded.github_login,
          avatar_url = excluded.avatar_url,
          email = coalesce(users.email, excluded.email),
+         email_verified_at = case when users.email is null and excluded.email is not null then now()
+                                  else users.email_verified_at end,
          access_token_enc = excluded.access_token_enc
        returning *, (xmax = 0) as inserted`,
       [input.githubId, input.login, input.avatarUrl, input.email, input.accessTokenEnc],
@@ -115,6 +122,9 @@ export class UsersRepo {
          public_profile = coalesce($5, public_profile),
          digest_opt_in = coalesce($6, digest_opt_in),
          email = case when $7::boolean then $8 else email end,
+         -- A changed address must be confirmed again (the right-hand email is the old value).
+         email_verified_at = case when $7::boolean and lower($8::text) is distinct from lower(email) then null
+                                  else email_verified_at end,
          onboarded = coalesce($9, onboarded)
        where id = $1 returning *`,
       [
@@ -133,11 +143,20 @@ export class UsersRepo {
     return toUser(rows[0]);
   }
 
-  /** Opted-in users with an email and a non-empty watchlist, not mailed in the last 6 days. */
+  /** Confirms `email` for the user, only if it is still their current address. */
+  async markEmailVerified(id: number, email: string, at: Date): Promise<boolean> {
+    const rows = await this.db.query<{ id: number }>(
+      "update users set email_verified_at = $3 where id = $1 and lower(email) = lower($2) returning id",
+      [id, email, at.toISOString()],
+    );
+    return rows.length > 0;
+  }
+
+  /** Opted-in users with a confirmed email and a non-empty watchlist, not mailed in the last 6 days. */
   async listDigestRecipients(now: Date): Promise<User[]> {
     const rows = await this.db.query<Row>(
       `select u.* from users u
-       where u.digest_opt_in and u.email is not null
+       where u.digest_opt_in and u.email is not null and u.email_verified_at is not null
          and exists (select 1 from watchlist w where w.user_id = u.id)
          and (u.last_digest_at is null or u.last_digest_at < $1::timestamptz - interval '6 days')
        order by u.id`,

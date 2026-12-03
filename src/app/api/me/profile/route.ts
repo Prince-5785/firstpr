@@ -7,6 +7,7 @@ function view(user: {
   login: string;
   avatarUrl: string | null;
   email: string | null;
+  emailVerifiedAt: Date | null;
   languages: string[];
   topics: string[];
   difficulty: string;
@@ -16,7 +17,18 @@ function view(user: {
 }) {
   const { login, avatarUrl, email, languages, topics, difficulty, publicProfile, digestOptIn, onboarded } =
     user;
-  return { login, avatarUrl, email, languages, topics, difficulty, publicProfile, digestOptIn, onboarded };
+  return {
+    login,
+    avatarUrl,
+    email,
+    emailVerified: user.emailVerifiedAt !== null,
+    languages,
+    topics,
+    difficulty,
+    publicProfile,
+    digestOptIn,
+    onboarded,
+  };
 }
 
 /** GET returns the profile; `?detect=1` adds languages/topics detected from GitHub (SPEC F1). */
@@ -32,5 +44,6 @@ export const GET = route(async (req, { c }) => {
 export const PATCH = route(async (req, { c }) => {
   const { user } = await requireUser(c);
   const input = await readJson(req, profileUpdateSchema);
-  return json({ profile: view(await c.services.profile.update(user, input)) });
+  const { user: updated, confirmationSent } = await c.services.profile.update(user, input);
+  return json({ profile: view(updated), confirmationSent });
 });

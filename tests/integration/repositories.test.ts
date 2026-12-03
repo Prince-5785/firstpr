@@ -97,7 +97,16 @@ describe("UsersRepo", () => {
     await wl.add(a.id, "o/r");
     await wl.add(b.id, "o/r");
     await users.markDigestSent(b.id, new Date(NOW.getTime() - 2 * 86_400_000));
+    // An unconfirmed address never gets mail.
+    expect(await users.listDigestRecipients(NOW)).toEqual([]);
+    expect(await users.markEmailVerified(a.id, "other@x.io", NOW)).toBe(false);
+    expect(await users.markEmailVerified(a.id, "A@X.io", NOW)).toBe(true);
+    await users.markEmailVerified(b.id, "b@x.io", NOW);
     expect((await users.listDigestRecipients(NOW)).map((u) => u.login)).toEqual(["a"]);
+    // Changing the address drops the confirmation.
+    await users.updateProfile(a.id, { email: "a2@x.io" });
+    expect(await users.listDigestRecipients(NOW)).toEqual([]);
+    await users.markEmailVerified(a.id, "a2@x.io", NOW);
     await users.unsubscribe(a.id);
     expect(await users.listDigestRecipients(NOW)).toEqual([]);
   });

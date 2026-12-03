@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getContainer } from "@/container";
-import { adminLogins } from "@/lib/config";
+import { adminGithubIds } from "@/lib/config";
 import { pct } from "@/lib/format";
 import { pageUser } from "../../session";
 
@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminStatsPage() {
   const c = await getContainer();
   const user = await pageUser();
-  if (!user || !adminLogins(c.config).has(user.login.toLowerCase())) notFound();
+  if (!user || !adminGithubIds(c.config).has(user.githubId)) notFound();
   const f = await c.services.admin.funnel();
   const steps: [string, number][] = [
     ["Signed up", f.signUps],

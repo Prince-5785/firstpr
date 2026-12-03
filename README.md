@@ -66,8 +66,8 @@ GitHub OAuth app callback URL: `{APP_URL}/api/auth/callback/github`.
 | `BRIEFING_DAILY_LIMIT` | no | Defaults to 10 per user per day |
 | `CRON_SECRET` | for crons | Vercel sends it as a bearer token |
 | `GITHUB_APP_TOKEN` | for crons | Read-only token for stats refresh, digest, public profiles |
-| `RESEND_API_KEY`, `DIGEST_FROM_EMAIL` | for digest | Email sending |
-| `ADMIN_LOGINS` | no | Comma-separated logins allowed on `/admin/stats` |
+| `RESEND_API_KEY`, `DIGEST_FROM_EMAIL` | for digest | Email sending (digest and the address-confirmation link) |
+| `ADMIN_GITHUB_IDS` | no | Comma-separated numeric GitHub user ids allowed on `/admin/stats` (`gh api user --jq .id`) |
 | `LOG_LEVEL` | no | `debug`, `info`, `warn`, `error`, `silent` |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | no | Privacy-friendly page analytics |
 

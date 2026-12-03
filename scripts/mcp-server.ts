@@ -59,7 +59,7 @@ const { user } = await c.repos.users.upsertFromGithub({
 });
 const profile = user.languages.length
   ? user
-  : await c.services.profile.update(user, await c.services.profile.detectSkills(gh, me.login));
+  : (await c.services.profile.update(user, await c.services.profile.detectSkills(gh, me.login))).user;
 
 await createMcpServer({ c, gh, user: profile }).connect(new StdioServerTransport());
 logger.info("FirstPR MCP server ready", { login: me.login });

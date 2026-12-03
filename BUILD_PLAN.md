@@ -88,7 +88,7 @@ checked only when its code exists and its tests pass (`npm run check`). Test fil
 - [x] Read-only scope, encrypted tokens, server-side only
 - [x] Issue URL validator; repo name validator
 - [x] Prompt-injection hardening (data tags + fixed, validated schema)
-- [x] Public profile opt-in; admin page restricted to `ADMIN_LOGINS`; cron routes require `CRON_SECRET`
+- [x] Public profile opt-in; admin page restricted to `ADMIN_GITHUB_IDS`; cron routes require `CRON_SECRET`
 - [x] JSON content-type guard on mutations; security headers
 
 ## M13. Proof (PROOF_PLAN)

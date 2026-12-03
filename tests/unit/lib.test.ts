@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mapLimit, systemClock, utcDay } from "@/lib/async";
-import { adminLogins, getConfig, requireValue, resetConfigForTests } from "@/lib/config";
+import { adminGithubIds, getConfig, requireValue, resetConfigForTests } from "@/lib/config";
 import { decryptSecret, encryptSecret, signValue, verifySignature } from "@/lib/crypto";
 import { AppError, badRequest, forbidden, notFound, unauthorized } from "@/lib/errors";
 import { createLogger } from "@/lib/logger";
@@ -45,8 +45,8 @@ describe("config", () => {
     expect(getConfig()).toBe(getConfig());
     resetConfigForTests();
   });
-  it("requireValue and adminLogins", () => {
-    const c = getConfig({ ADMIN_LOGINS: " Alice, bob ,," } as unknown as NodeJS.ProcessEnv);
+  it("requireValue and adminGithubIds", () => {
+    const c = getConfig({ ADMIN_GITHUB_IDS: " 123, 456 ,,alice" } as unknown as NodeJS.ProcessEnv);
     expect(() => requireValue(c, "DATABASE_URL")).toThrow("DATABASE_URL");
     expect(requireValue(c, "APP_URL")).toBe("http://localhost:3000");
     expect(getConfig({ LLM_PROVIDER: "" } as unknown as NodeJS.ProcessEnv).LLM_PROVIDER).toBeUndefined();
@@ -54,7 +54,8 @@ describe("config", () => {
     expect(blank.AUTH_SECRET).toBeUndefined();
     expect(blank.APP_URL).toBe("http://localhost:3000");
     expect(() => getConfig({ LLM_PROVIDER: "gpt" } as unknown as NodeJS.ProcessEnv)).toThrow();
-    expect([...adminLogins(c)]).toEqual(["alice", "bob"]);
+    // Logins are ignored: only numeric GitHub ids count.
+    expect([...adminGithubIds(c)]).toEqual(["123", "456"]);
   });
 });
 

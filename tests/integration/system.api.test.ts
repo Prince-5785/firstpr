@@ -178,9 +178,32 @@ describe("admin stats (RBAC)", () => {
     expect((await adminStats(req("/x"))).status).toBe(401);
     await signIn(env, "alice");
     expect((await adminStats(req("/x"))).status).toBe(403);
-    await signIn(env, "Admin");
+    await signIn(env, "admin");
     const body = await (await adminStats(req("/x"))).json();
     expect(body).toMatchObject({ signUps: 0, saved: 0 });
+  });
+  it("admin is tied to the GitHub id, so a re-registered old login gets 403", async () => {
+    const adminId = await signIn(env, "admin");
+    const admin = (await env.c.repos.users.getById(adminId))!;
+    // The admin renames their GitHub account; the next sign-in refreshes the login.
+    await env.c.repos.users.upsertFromGithub({
+      githubId: admin.githubId,
+      login: "admin-renamed",
+      avatarUrl: null,
+      email: null,
+      accessTokenEnc: admin.accessTokenEnc!,
+    });
+    expect((await adminStats(req("/x"))).status).toBe(200);
+    // Someone else registers the freed login "admin" with a different GitHub id.
+    const { user: squatter } = await env.c.repos.users.upsertFromGithub({
+      githubId: "999999",
+      login: "admin",
+      avatarUrl: null,
+      email: null,
+      accessTokenEnc: admin.accessTokenEnc!,
+    });
+    env.auth.userId = squatter.id;
+    expect((await adminStats(req("/x"))).status).toBe(403);
   });
   it("401 when the session points at a deleted user", async () => {
     env.auth.userId = 4242;

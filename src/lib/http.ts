@@ -1,6 +1,6 @@
 import { ZodError, type z } from "zod";
 import { getContainer, type Container } from "../container";
-import { adminLogins } from "./config";
+import { adminGithubIds } from "./config";
 import { AppError, badRequest, forbidden, unauthorized } from "./errors";
 import type { User } from "../repositories/users";
 import type { GitHubClient } from "./github/client";
@@ -69,7 +69,7 @@ export async function requireAdmin(c: Container): Promise<User> {
   if (!id) throw unauthorized();
   const user = await c.repos.users.getById(id);
   if (!user) throw unauthorized();
-  if (!adminLogins(c.config).has(user.login.toLowerCase())) throw forbidden();
+  if (!adminGithubIds(c.config).has(user.githubId)) throw forbidden();
   return user;
 }
 

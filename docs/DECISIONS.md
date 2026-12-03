@@ -86,3 +86,9 @@ Decisions the spec left open, and why.
     LLM with longer waits (15 s, 30 s, … 4 min). Caveat: Google applies free-tier limits per project, so extra
     keys from the same project add no capacity. They help as failover, or across projects within Google's
     terms. Claude needs no change: its SDK already retries with backoff.
+22. **Confirmed digest addresses; admins by GitHub id.** The digest goes only to an address the user has
+    confirmed. The email GitHub returns at sign-in is already verified by GitHub, so it counts as confirmed.
+    An address typed into /watchlist gets a signed link (HMAC with `AUTH_SECRET`, valid 3 days, bound to the
+    user id and that exact address); changing the address clears the confirmation. Before this, anyone could
+    sign up a stranger's address for weekly mail. Admin access used GitHub logins, which can be renamed and
+    then re-registered by someone else; it now uses the numeric id (`ADMIN_GITHUB_IDS`), which never changes.
