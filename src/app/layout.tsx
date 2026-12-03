@@ -151,8 +151,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </nav>
             ))}
           </div>
-          <div className="container-page border-t border-line py-5 text-xs text-muted">
-            © {new Date().getFullYear()} FirstPR
+          <div className="container-page">
+            <div className="border-t border-line py-5 text-xs text-muted">
+              © {new Date().getFullYear()} FirstPR
+            </div>
           </div>
         </footer>
       </body>

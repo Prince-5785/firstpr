@@ -220,16 +220,17 @@ export default async function Home() {
             We checked the score against {num(r.totals.issues)} real issues
           </h2>
           <p className="mt-4 max-w-2xl text-muted">
-            Beginner issues closed {r.window.from} to {r.window.to} across {num(r.totals.repos)} repos, each
+            Beginner issues closed <span className="whitespace-nowrap">{r.window.from}</span> to{" "}
+            <span className="whitespace-nowrap">{r.window.to}</span> across {num(r.totals.repos)} repos, each
             scored with only the data available when it was 3 days old. Numbers below are from the held-out{" "}
             {r.test.appWeights.issues} issues.
           </p>
-          <div className="mt-12 grid gap-5 lg:grid-cols-3">
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
             {proof.map((p) => (
               <div key={p.label} className="card flex flex-col">
                 <p className="kicker">{p.label}</p>
                 <p className="mt-4 flex items-baseline gap-2">
-                  <span className="text-5xl font-bold tracking-tight whitespace-nowrap text-brand tabular-nums">
+                  <span className="text-5xl font-bold tracking-tight whitespace-nowrap text-brand md:text-4xl lg:text-5xl tabular-nums">
                     {p.big}
                   </span>
                   <span className="font-mono text-sm whitespace-nowrap text-muted tabular-nums">{p.vs}</span>

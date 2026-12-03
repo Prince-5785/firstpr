@@ -22,11 +22,11 @@ const SIGNALS: [keyof typeof EXAMPLE_POINTS, string][] = [
 
 // Example points per signal, out of the app's real weights (sum shown as the score).
 const EXAMPLE_POINTS: Record<Exclude<ScoreKey, "noRecentClaim">, number> = {
-  issueFreshness: 33,
-  responseTime: 22,
-  newcomerMergeRate: 21,
+  issueFreshness: 35,
+  responseTime: 20,
+  newcomerMergeRate: 24,
   communityFiles: 10,
-  repoActivity: 6,
+  repoActivity: 4,
 };
 const EXAMPLE_SCORE = Object.values(EXAMPLE_POINTS).reduce((a, b) => a + b, 0);
 
@@ -58,7 +58,6 @@ export function IssueMock() {
       </figcaption>
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
         <span className="kicker kicker-dot">Example issue card</span>
-        <span className="font-mono text-[0.65rem] tracking-[0.14em] text-muted uppercase">example</span>
       </div>
       <div className="space-y-5 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">

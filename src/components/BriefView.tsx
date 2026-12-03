@@ -155,9 +155,12 @@ export function BriefingArticle({
             {b.issue.title}
           </a>
         </h2>
-        <p className="rounded-control bg-amber-100 p-2 font-mono text-[0.7rem] text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-          AI-generated, verify before acting. Model {b.model} · {data.cached ? "cached" : "fresh"} · generated{" "}
-          {timeAgo(b.generated_at)} · {data.remainingToday} briefings left today
+        <p className="rounded-control bg-amber-100 p-2 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          AI-generated, verify before acting.{" "}
+          <span className="font-mono">
+            Model {b.model} · {data.cached ? "cached" : "fresh"} · generated {timeAgo(b.generated_at)} ·{" "}
+            {data.remainingToday} briefings left today
+          </span>
         </p>
       </header>
 

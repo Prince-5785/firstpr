@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Bookmark, GitPullRequest } from "lucide-react";
+import { AlertCircle, Bookmark, GitPullRequest } from "lucide-react";
 import { timeAgo } from "@/lib/format";
 import type { PrGroup, PrSummary } from "@/domain/prs";
 import type { Dashboard as DashboardData, SavedIssueView } from "@/services/tracker";
@@ -67,9 +67,10 @@ export function Dashboard({ publicProfile, login }: { publicProfile: boolean; lo
 
   if (error)
     return (
-      <p role="alert" className="card text-red-700 dark:text-red-300">
-        {error}
-      </p>
+      <div role="alert" className="card flex items-start gap-3">
+        <AlertCircle className="mt-0.5 size-5 shrink-0 text-red-700 dark:text-red-300" aria-hidden="true" />
+        <p className="text-sm text-body">{error}</p>
+      </div>
     );
   if (!data)
     return (

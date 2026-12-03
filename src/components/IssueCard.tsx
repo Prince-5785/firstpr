@@ -58,7 +58,7 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
   }
 
   return (
-    <article className={`card card-hover space-y-4 ${taken ? "opacity-60" : ""}`} aria-label={card.title}>
+    <article className={`card space-y-4 ${taken ? "opacity-60" : ""}`} aria-label={card.title}>
       {taken && (
         <p
           role="status"

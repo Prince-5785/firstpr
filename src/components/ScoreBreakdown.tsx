@@ -60,7 +60,7 @@ export function ScoreBreakdown({
                 </td>
                 <td className="py-1.5">
                   <div className="flex items-center justify-end gap-2">
-                    <div className="h-1 w-10 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                    <div className="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
                       <div
                         className="h-full rounded-full bg-teal"
                         style={{ width: `${p.weight ? Math.min(100, (p.points / p.weight) * 100) : 0}%` }}
