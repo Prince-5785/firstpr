@@ -72,11 +72,11 @@ Decisions the spec left open, and why.
     this set and is kept because it is cheap and covers a common issue shape.
 20. **Finder computes 6 repos before the first response, not 20.** Measured cold: 20 repos took ~25 s
     before anything showed, mostly PR comments and reviews used for response time. Now the first response
-    computes 6 and the browser fills the rest 4 at a time, then reloads. The 6-hour cron already keeps the
+    computes 6 and the browser fills the rest 4 at a time, then reloads. The daily cron already keeps the
     most-viewed repos warm. Every API request logs `durationMs`, so p95 per route comes from the logs.
     Measured with `scripts/measure-finder.ts TypeScript`: cold search 25.4 s → 14.6 s to first results.
     Warm search: 6.9 s. What's left: one GitHub issue search (7.1 s on this run) and 40 issue-timeline fetches
-    for claim checks. Lighthouse needs a deployment and has not been run.
+    for claim checks. Lighthouse has not been run yet.
 21. **Gemini key rotation and exponential backoff.** `GEMINI_API_KEY` may hold several comma-separated keys.
     Requests take turns across them. A 429 moves on to the next key at once; a rejected key (401, 403, or
     400 `API_KEY_INVALID`) is skipped for the rest of that request. When every key is busy, Gemini is
@@ -101,3 +101,40 @@ Decisions the spec left open, and why.
     GitHub search. Measured with `scripts/measure-finder.ts TypeScript`: first cards in 6.5 s with an empty
     cache (6.2 s of it the GitHub search), so about 0.3 s once the cron has run; 10 ms on a repeat visit.
     The full answer still takes about 6–7 s cold; it now replaces cards the user can already read.
+24. **Production on Vercel Hobby in Seoul.** Functions run in `icn1`, the same region as the Supabase
+    database, so each query is a local round trip. Hobby allows crons at most once a day and silently drops
+    deploys that ask for more, so the stats refresh is daily and the fast finder accepts searches up to 26 h
+    old (24 h plus Hobby's up-to-an-hour jitter, plus margin). The database connection verifies the server
+    with `DATABASE_CA_CERT` when it is set; without it TLS stays on but unverified, which the code marks as a
+    shortcut. The deploy steps and gotchas are in the README.
+25. **Audit fixes (2026-12-04).** A whole-repo audit found 13 problems; each fix took the option with the
+    least new code:
+    - **Stale finder answers.** Changing filters quickly could let an older, slower answer overwrite the
+      newer one. Each run now aborts the previous one with an `AbortController` and ignores late results.
+    - **Renamed GitHub logins.** When a user renames and someone else takes the old login, the unique login
+      column blocked the new user's sign-in. Sign-in now frees a login held by a different GitHub id
+      (`login#id`) before the upsert; the id stays the real key.
+    - **Impressions counted twice.** The fast and full answers both recorded "shown". The fast answer now
+      records only when it is already complete (no pending repos, fresh searches, every card checked).
+    - **One failed timeline read failed the whole list.** Each read now fails alone: the card stays
+      "checking for claims…" and a warning is logged. A concurrency cap of 8 was tried and dropped: it made
+      the cold full answer 9.2 s instead of 6.5 s, and callers pass at most 40 issues, well under GitHub's
+      100 concurrent requests.
+    - **Same score, three copies.** The finder, tracker and repo-stats route built score inputs separately;
+      they now share `scoreFromStats`.
+    - **Repeated work.** The briefing passes the issue it already fetched to the live re-check (one request
+      less), finds CONTRIBUTING in the tree it already has instead of guessing paths, and fetches DeepWiki
+      in parallel with the other repo stats.
+    - **Failed startup cached forever.** The container is a shared promise that is cleared when building
+      fails, so concurrent requests build it once and the next request retries after a failure.
+    - **Browser errors.** `api()` no longer crashes on a non-JSON error page (Vercel's 504 timeout page) and
+      shows "Request failed (504)". The watchlist clears old messages and shows every action's error.
+    - **Logs without the reason.** The request log line now includes `{ code, message }` for failed
+      requests, so a 429 or 500 in Vercel's logs says why.
+26. **Finder timings after the audit** (`scripts/measure-finder.ts TypeScript`, 2026-12-04): repeat visit
+    about 12 ms; cold fast answer about 5 s, almost all of it the GitHub search; cold full answer 6.1–6.5 s.
+27. **Open items.** `GITHUB_APP_TOKEN` should belong to a separate bot account, because GitHub's limits are
+    per account and the cron otherwise competes with the owner's own browsing. The digest needs a verified
+    Resend domain before it can mail anyone but the Resend account owner. Some `/api/brief` 429s were seen
+    in production before the error was logged; the new log line will show whether they come from GitHub,
+    Gemini or the daily briefing limit.

@@ -20,7 +20,7 @@ Real numbers, including the weak ones. Nothing here is estimated.
 What the backtest changed ([decision #17](docs/DECISIONS.md)): on 449 issues, tuned weights looked overfit,
 so the app kept the spec weights. On 1,000 issues the tuned weights held up (AUC 0.770 vs 0.727), so the app
 now uses them. The claim signal ranked issues worse than chance and now has weight 0. Score bands are
-tertiles (80/92), because with 40/70 edges no issue ever fell below 40. Live link and demo GIF: not deployed yet.
+tertiles (80/92), because with 40/70 edges no issue ever fell below 40. Live: https://firstpr-bay.vercel.app. Demo GIF: not recorded yet.
 
 ## Features
 
@@ -74,8 +74,33 @@ GitHub OAuth app callback URL: `{APP_URL}/api/auth/callback/github`.
 
 ### Deploy
 
-Deploy to Vercel with the variables above. `vercel.json` schedules the stats refresh daily (the most Vercel's Hobby plan allows)
-and the digest on Mondays.
+Production runs on Vercel (Hobby) at https://firstpr-bay.vercel.app, with functions in Seoul (`icn1` in
+`vercel.json`) next to a Supabase Postgres in the same region.
+
+1. Import the GitHub repo in Vercel (private repos work), framework Next.js, no build overrides.
+2. Add the variables above for Production (and Preview if you use it). `DATABASE_URL` is Supabase's
+   transaction pooler (port 6543). `APP_URL` is the production URL.
+3. Run `npm run db:migrate` once against that database from your machine.
+4. In the GitHub OAuth app, set the callback to `https://<production URL>/api/auth/callback/github`.
+5. Deploy, then redeploy after any variable change (Vercel reads them at build and start).
+
+Gotchas found while deploying:
+
+- **Crons run at most daily on Hobby.** A more frequent schedule makes Vercel skip the deploy without an
+  error. `vercel.json` runs the stats refresh at 03:00 UTC and the digest on Mondays at 09:00 UTC; Hobby may
+  fire either one any time within that hour.
+- **Sign in only on the production URL.** The OAuth app has one callback URL, so preview and
+  per-deployment URLs fail with "redirect_uri is not associated with this application".
+- **`DATABASE_CA_CERT`** is Supabase's root CA (Project settings → Database → SSL configuration →
+  Download certificate). Paste the whole PEM, `-----BEGIN CERTIFICATE-----` lines included. A wrong
+  certificate fails with `SELF_SIGNED_CERT_IN_CHAIN`.
+- **Email sender.** Resend sends only from a verified domain; `onboarding@resend.dev` delivers only to the
+  Resend account owner. A placeholder `DIGEST_FROM_EMAIL` fails with "Email provider returned 403".
+- **GitHub limits are per account, not per token.** If `GITHUB_APP_TOKEN` belongs to your own account,
+  the cron and your own browsing share 30 searches a minute and can starve each other. Use a separate
+  bot account's read-only token.
+- **Logs.** Every API request logs one JSON line with route, status and `durationMs`; failed requests
+  also log the error code and message (Vercel → Logs).
 
 ## Tests and checks
 
@@ -104,7 +129,7 @@ Raw GitHub responses are cached under `data/raw*`, so re-runs cost no API calls.
 
 ```
 Browser ──> Next.js route handlers ──> services ──> GitHub REST (user's token, ETag cache)
-                                           │   └──> Claude (briefings, one function)
+                                           │   └──> Gemini or Claude (briefings, one function)
                                            └──> repositories ──> Postgres (cache, users, saved issues)
 Vercel Cron ──> /api/cron/refresh-stats, /api/cron/digest (app token)
 ```

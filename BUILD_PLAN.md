@@ -102,3 +102,13 @@ checked only when its code exists and its tests pass (`npm run check`). Test fil
 ## M14. Delivery
 - [x] README with setup, env vars, architecture, results
 - [x] Final audit against SPEC; `npm run check` green
+
+## M15. Production
+- [x] Deployed to Vercel Hobby (`icn1`) with Supabase Postgres (pooler) at https://firstpr-bay.vercel.app
+- [x] Crons fit Hobby's daily limit; fast finder accepts searches up to 26 h old
+- [x] Database TLS verified with `DATABASE_CA_CERT`
+- [x] Request logs include the error code and message (`system.api.test.ts`)
+- [x] Whole-repo audit: 13 fixes with tests (docs/DECISIONS.md #25)
+- [ ] `GITHUB_APP_TOKEN` from a separate bot account
+- [ ] Verified Resend domain for `DIGEST_FROM_EMAIL`
+- [ ] Lighthouse run and demo GIF
