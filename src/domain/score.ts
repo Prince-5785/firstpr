@@ -38,7 +38,7 @@ export const DEFAULT_WEIGHTS: ScoreWeights = {
 /** Band edges at the training split's score tertiles (DECISIONS #17); 40/70 left the low band empty. */
 export const BAND_CUTS: [number, number] = [80, 92];
 
-export const MIN_NEWCOMER_SAMPLE = 5;
+const MIN_NEWCOMER_SAMPLE = 5;
 
 export interface ScoreInputs {
   /** Share 0–1 of closed external PRs that were merged; null when unknown. */

@@ -9,7 +9,7 @@ export function json(data: unknown, init?: ResponseInit): Response {
   return Response.json(data, init);
 }
 
-export function errorResponse(err: unknown, c?: Container): Response {
+function errorResponse(err: unknown, c?: Container): Response {
   if (err instanceof AppError) {
     return json({ error: { code: err.code, message: err.message, ...err.details } }, { status: err.status });
   }

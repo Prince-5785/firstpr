@@ -3,6 +3,7 @@ import { LlmBriefingSchema, type LlmBriefing } from "../../domain/briefing";
 import { AppError } from "../errors";
 import { buildUserPrompt, SYSTEM_PROMPT } from "./prompt";
 import type { BriefingLlm, BriefingPromptInput } from "./types";
+import { sleep } from "../async";
 
 export const GEMINI_API = "https://generativelanguage.googleapis.com/v1beta";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
@@ -44,8 +45,6 @@ export function retryHintMs(body: string): number {
 /** 401/403, or 400 API_KEY_INVALID: this key is bad, but another key may work. */
 const isKeyRejected = (status: number, body: string) =>
   status === 401 || status === 403 || (status === 400 && body.includes("API_KEY_INVALID"));
-
-const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
  * Google Gemini implementation of BriefingLlm (free tier via Google AI Studio). Same prompt and schema as Claude.

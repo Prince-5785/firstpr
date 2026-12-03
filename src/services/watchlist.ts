@@ -11,6 +11,7 @@ const WATCHLIST_MAX = WatchlistRepo.MAX;
 import type { User, UsersRepo } from "../repositories/users";
 import { BEGINNER_LABELS } from "./finder";
 import { repoHiddenReason, type RepoStatsService } from "./repoStats";
+import { escapeHtml } from "../lib/format";
 
 export class WatchlistService {
   constructor(private readonly watchlist: WatchlistRepo) {}
@@ -52,14 +53,7 @@ export function verifyUnsubscribe(userId: number, token: string, secret: string)
   return verifySignature(`unsub:${userId}`, token, secret);
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string,
-  );
-}
-
-export function renderDigest(
+function renderDigest(
   issues: DigestIssue[],
   unsubscribeUrl: string,
   appUrl: string,

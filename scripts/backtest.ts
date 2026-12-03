@@ -21,6 +21,7 @@ import type { GhIssue, GhSearchResult, GhTimelineEvent } from "../src/lib/github
 import { daysBetween } from "../src/domain/score";
 import { repoFromApiUrl, issueUrl } from "../src/domain/urls";
 import { unitHash } from "../src/domain/metrics";
+import { sleep } from "../src/lib/async";
 
 const { values } = parseArgs({
   options: {
@@ -33,8 +34,6 @@ const { values } = parseArgs({
 });
 const TARGET = Number(values.target);
 const LANGUAGES = ["TypeScript", "JavaScript", "Python", "Go", "Rust", "Java", "C++", "Ruby"];
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 let lastNetworkSearch = 0;
 let networkCalls = 0;
 const gh = new GitHubClient({

@@ -38,9 +38,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
               className="rounded-full border border-line"
             />
           )}
-          <h1 className="min-w-0 text-3xl font-bold tracking-tight text-balance break-words text-ink">
-            @{profile.login}
-          </h1>
+          <h1 className="min-w-0 text-3xl font-bold tracking-tight">@{profile.login}</h1>
         </div>
         <p className="sr-only">
           {profile.mergedCount} merged pull requests in {profile.repos.length} repositories
@@ -59,12 +57,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       <ul className="space-y-3">
         {profile.prs.map((p) => (
           <li key={p.url} className="card card-hover">
-            <a
-              href={p.url}
-              className="link-quiet font-medium wrap-anywhere [word-break:break-word]"
-              target="_blank"
-              rel="noreferrer"
-            >
+            <a href={p.url} className="link-quiet font-medium" target="_blank" rel="noreferrer">
               {p.title}
             </a>
             <p className="mt-1 font-mono text-xs text-muted tabular-nums">

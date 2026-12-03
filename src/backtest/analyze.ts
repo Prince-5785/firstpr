@@ -8,6 +8,7 @@ import {
   type ScoreKey,
   type ScoreWeights,
 } from "../domain/score";
+import { pct } from "../lib/format";
 
 export interface BacktestRow {
   issueUrl: string;
@@ -259,7 +260,6 @@ export function keep(before: number | null, after: number | null): string {
   return after - before >= 0.005 ? "yes" : "no";
 }
 
-const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 const num = (x: number | null) => (x === null ? "–" : x.toFixed(3));
 
 export function bandsTable(bands: Band[]): string {

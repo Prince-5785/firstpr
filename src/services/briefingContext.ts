@@ -1,4 +1,4 @@
-import { mapLimit } from "../lib/async";
+import { mapLimit, sleep } from "../lib/async";
 import type { GitHubClient } from "../lib/github/client";
 import type { GhCodeSearchItem, GhCommit, GhSearchResult, GhTree } from "../lib/github/types";
 import {
@@ -9,14 +9,14 @@ import {
   type Candidate,
 } from "../domain/briefing";
 
-export const MAX_CODE_SEARCHES = 3;
-export const SNIPPET_LINES = 150;
+const MAX_CODE_SEARCHES = 3;
+const SNIPPET_LINES = 150;
 /** Tree matching is free (no API calls), so it uses more keywords than code search. */
-export const MAX_TREE_KEYWORDS = 20;
+const MAX_TREE_KEYWORDS = 20;
 /** Past commits of the top file to read for files changed alongside it. */
-export const CO_CHANGE_COMMITS = 3;
+const CO_CHANGE_COMMITS = 3;
 /** Recent repo commits read when nothing matched the issue, to suggest the most-changed files. */
-export const FALLBACK_COMMITS = 10;
+const FALLBACK_COMMITS = 10;
 
 export interface BriefingContext {
   ref: string;
@@ -36,9 +36,7 @@ export interface ContextOptions {
   codeSearchDelayMs?: number;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-export function firstLines(text: string, n = SNIPPET_LINES): string {
+function firstLines(text: string, n = SNIPPET_LINES): string {
   return text.split("\n").slice(0, n).join("\n");
 }
 

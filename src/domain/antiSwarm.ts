@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const SWARM_SAVES_THRESHOLD = 3;
+const SWARM_SAVES_THRESHOLD = 3;
 export const SWARM_WINDOW_DAYS = 7;
 /** Score points removed from an issue that 3+ users saved in the last 7 days. */
 export const SWARM_PENALTY = 25;

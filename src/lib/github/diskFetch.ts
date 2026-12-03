@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { sleep } from "../async";
 
 /**
  * A fetch that stores GitHub responses on disk.
@@ -39,8 +40,6 @@ function headerOf(init: RequestInit | undefined, name: string): string {
   const key = Object.keys(rec).find((k) => k.toLowerCase() === name.toLowerCase());
   return key ? (rec[key] as string) : "";
 }
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export interface DiskFetchOptions {
   /** Retries on 403/429 rate limits with back-off (scripts only; the app fails fast instead). */

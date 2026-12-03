@@ -7,8 +7,8 @@ import { detectPrRestriction, extractAiPolicy, requiresAssignment } from "../dom
 import { median } from "../domain/score";
 import type { RepoStats, RepoStatsRepo } from "../repositories/repoStats";
 
-export const STATS_TTL_MS = 24 * 3600_000;
-export const NEWCOMER_WINDOW_DAYS = 180;
+const STATS_TTL_MS = 24 * 3600_000;
+const NEWCOMER_WINDOW_DAYS = 180;
 export const RESPONSE_SAMPLE = 8;
 
 function isBot(login: string | undefined): boolean {
@@ -20,7 +20,7 @@ function isBot(login: string | undefined): boolean {
  * *now*, so a first-timer whose PR was merged already shows as CONTRIBUTOR; counting only
  * FIRST_TIME_CONTRIBUTOR would systematically hide merges (see docs/DECISIONS.md).
  */
-export function newcomerPrs(pulls: GhPull[], now: Date, windowDays = NEWCOMER_WINDOW_DAYS): GhPull[] {
+function newcomerPrs(pulls: GhPull[], now: Date, windowDays = NEWCOMER_WINDOW_DAYS): GhPull[] {
   const cutoff = now.getTime() - windowDays * 86_400_000;
   return pulls.filter(
     (p) =>
@@ -38,7 +38,7 @@ export function mergeRate(prs: GhPull[]): number | null {
 }
 
 /** Hours until the first maintainer comment/review, or until a maintainer closed it. */
-export function firstResponseHours(pr: GhPull, comments: GhComment[], reviews: GhReview[]): number | null {
+function firstResponseHours(pr: GhPull, comments: GhComment[], reviews: GhReview[]): number | null {
   const author = pr.user?.login;
   const times = [
     ...comments
@@ -158,7 +158,7 @@ export class RepoStatsService {
   }
 }
 
-export const INACTIVE_DAYS = 90;
+const INACTIVE_DAYS = 90;
 
 /** Hard filters at repo level (SPEC F2). Returns the reason to hide, or null. */
 export function repoHiddenReason(s: RepoStats, now: Date): string | null {

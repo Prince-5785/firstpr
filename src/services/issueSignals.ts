@@ -5,7 +5,7 @@ import { analyseTimeline, type IssueSignals } from "../domain/claims";
 import { parseIssueUrl } from "../domain/urls";
 import type { CacheRepo } from "../repositories/misc";
 
-export const SIGNALS_TTL_MS = 30 * 60_000;
+const SIGNALS_TTL_MS = 30 * 60_000;
 
 export interface IssueStatus {
   url: string;

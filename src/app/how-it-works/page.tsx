@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import type { BacktestResults } from "@/backtest/analyze";
 import { DEFAULT_WEIGHTS } from "@/domain/score";
 import results from "../../../data/backtest-results.json";
+import { pct } from "@/lib/format";
 
 export const metadata: Metadata = { title: "How the score works · FirstPR" };
 
 const r = results as unknown as BacktestResults;
-const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 
 const TH = "font-mono text-xs tracking-[0.12em] text-muted uppercase";
 
@@ -46,9 +46,7 @@ export default function HowItWorksPage() {
     <article className="prose-sm mx-auto max-w-3xl space-y-6">
       <header>
         <p className="kicker kicker-dot">Method</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance text-ink">
-          How the Merge Likelihood score works
-        </h1>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight">How the Merge Likelihood score works</h1>
       </header>
       <p>
         Each signal is normalised to 0–1, multiplied by its weight, and summed to a score from 0 to 100. Every
@@ -84,13 +82,13 @@ export default function HowItWorksPage() {
         </table>
       </div>
 
-      <h2 className="text-balance text-ink">Hidden before scoring</h2>
+      <h2>Hidden before scoring</h2>
       <p>
         Assigned issues, issues with an open linked PR, archived repos, repos with no push in 90 days, and
         repos whose CONTRIBUTING or README says outside PRs are closed.
       </p>
 
-      <h2 className="text-balance text-ink">Does it work? The backtest</h2>
+      <h2>Does it work? The backtest</h2>
       <p>
         We took {r.totals.issues.toLocaleString("en-US")} beginner issues closed between {r.window.from} and{" "}
         {r.window.to} in {r.totals.repos.toLocaleString("en-US")} repos, computed each issue&apos;s score

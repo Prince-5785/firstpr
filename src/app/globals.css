@@ -19,7 +19,7 @@
                      wraps each band in .full-bleed and puts a .container-page inside it.
                      body has overflow-x: clip so 100vw never causes a horizontal scrollbar.)
     .card / .card-hover  bordered white card; .card-hover adds lift + shadow on hover (for clickable cards)
-    .btn .btn-primary .btn-ghost .btn-pill   buttons (pill = white hero CTA, uppercase blue, glow)
+    .btn-primary .btn-ghost .btn-pill        buttons (pill = white hero CTA, uppercase blue, glow)
     .badge  small rounded label (add bg-… and text-… for tone).input  text inputs/selects/textarea
     .kicker (+ .kicker-dot)  mono uppercase letter-spaced label, optional leading dot
     .mock   light bordered mock-UI card                         .skeleton  loading placeholder with shimmer
@@ -111,6 +111,9 @@
   body {
     @apply bg-bg font-sans text-body antialiased;
     overflow-x: clip;
+    /* Long unbroken text (URLs in GitHub titles) wraps instead of overflowing. Not "anywhere": that also
+       shrinks table columns. Grid columns holding user text use minmax(0,1fr) so they cannot grow wider. */
+    overflow-wrap: break-word;
     background-image:
       linear-gradient(var(--grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid) 1px, transparent 1px);
@@ -152,7 +155,6 @@
     @apply transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0;
   }
 
-  .btn,
   .btn-primary,
   .btn-ghost,
   .btn-pill {

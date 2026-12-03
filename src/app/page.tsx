@@ -7,9 +7,9 @@ import { LogoMark } from "@/components/Logo";
 import { BriefingMock, IssueMock, LiveCheckMock, TrackerMock, WeightsMock } from "@/components/landing/mocks";
 import results from "../../data/backtest-results.json";
 import { pageUser } from "./session";
+import { pct } from "@/lib/format";
 
 const r = results as unknown as BacktestResults;
-const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 const num = (x: number) => x.toLocaleString("en-US");
 const bands = r.test.appWeights.bands;
 const top = bands[bands.length - 1];
@@ -115,7 +115,7 @@ export default async function Home() {
       <section className="full-bleed relative isolate overflow-hidden pt-16 pb-20 sm:pt-24">
         <Shapes />
         <div className="container-page text-center">
-          <h1 className="font-bold tracking-tight break-words">
+          <h1 className="font-bold tracking-tight">
             <span className="block text-5xl leading-[0.95] text-brand uppercase sm:text-7xl lg:text-8xl">
               Get merged
             </span>

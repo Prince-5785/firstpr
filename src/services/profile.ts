@@ -9,6 +9,7 @@ import type { GhIssue, GhRepo, GhSearchResult } from "../lib/github/types";
 import { detectLanguages, detectTopics, normaliseLanguages, normaliseTopics } from "../domain/skills";
 import { repoFromApiUrl } from "../domain/urls";
 import type { User, UsersRepo } from "../repositories/users";
+import { escapeHtml } from "../lib/format";
 
 export const profileUpdateSchema = z
   .object({
@@ -144,11 +145,4 @@ export class ProfileService {
       prs,
     };
   }
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string,
-  );
 }

@@ -16,9 +16,7 @@ export default function GuidePage() {
   return (
     <article className="prose-sm mx-auto max-w-3xl">
       <p className="kicker kicker-dot">Guide</p>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance text-ink">
-        Your first pull request
-      </h1>
+      <h1 className="mt-3 text-3xl font-bold tracking-tight">Your first pull request</h1>
       <p className="mt-2 text-muted">
         Everyone was new once. Maintainers are glad to get careful, small contributions. This guide covers the
         mechanics and the etiquette.
@@ -34,7 +32,7 @@ export default function GuidePage() {
         </ol>
       </nav>
 
-      <h2 id="workflow" className="scroll-mt-20 text-balance text-ink">
+      <h2 id="workflow" className="scroll-mt-20">
         1. Fork → branch → commit → PR
       </h2>
       <p>Fork the repository on GitHub (the Fork button), then:</p>
@@ -58,7 +56,7 @@ git push --force-with-lease`}</pre>
         <code>git commit -s</code>).
       </p>
 
-      <h2 id="claim" className="scroll-mt-20 text-balance text-ink">
+      <h2 id="claim" className="scroll-mt-20">
         2. Claim an issue politely
       </h2>
       <ul className="list-disc pl-5">
@@ -77,7 +75,7 @@ git push --force-with-lease`}</pre>
         <li>If you stop working on it, say so on the issue so someone else can take it.</li>
       </ul>
 
-      <h2 id="description" className="scroll-mt-20 text-balance text-ink">
+      <h2 id="description" className="scroll-mt-20">
         3. Write the PR description
       </h2>
       <p>Link the issue with a closing keyword so it closes automatically when merged:</p>
@@ -105,7 +103,7 @@ Anything the reviewer should look at closely.`}</pre>
         Small PRs get reviewed first. Aim for one issue, one change, and tests that show it works.
       </p>
 
-      <h2 id="review" className="scroll-mt-20 text-balance text-ink">
+      <h2 id="review" className="scroll-mt-20">
         4. Respond to review comments
       </h2>
       <ul className="list-disc pl-5">
@@ -121,7 +119,7 @@ Anything the reviewer should look at closely.`}</pre>
         <li>Re-request review on GitHub when you&apos;ve addressed everything.</li>
       </ul>
 
-      <h2 id="silence" className="scroll-mt-20 text-balance text-ink">
+      <h2 id="silence" className="scroll-mt-20">
         5. If nobody replies in 2 weeks
       </h2>
       <ul className="list-disc pl-5">
@@ -134,7 +132,7 @@ Anything the reviewer should look at closely.`}</pre>
         </li>
       </ul>
 
-      <h2 id="ai" className="scroll-mt-20 text-balance text-ink">
+      <h2 id="ai" className="scroll-mt-20">
         6. Using AI responsibly
       </h2>
       <ul className="list-disc pl-5">

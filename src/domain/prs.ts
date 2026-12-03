@@ -52,7 +52,7 @@ export function prReferencesIssue(
   return new RegExp(`(^|[^\\w/])#${issueNumber}(?!\\d)`).test(text);
 }
 
-export const CLAIM_REMINDER_DAYS = 7;
+const CLAIM_REMINDER_DAYS = 7;
 
 export function needsClaimReminder(status: string, claimedAt: Date | null, now: Date): boolean {
   return (

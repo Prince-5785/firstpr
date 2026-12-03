@@ -16,6 +16,8 @@ export async function mapLimit<T, R>(
   return results;
 }
 
+export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 export interface Clock {
   now(): Date;
 }

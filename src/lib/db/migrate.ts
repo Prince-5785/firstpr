@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Db } from "./types";
 
-export const MIGRATIONS_DIR = path.resolve(process.cwd(), "migrations");
+const MIGRATIONS_DIR = path.resolve(process.cwd(), "migrations");
 
 /** Applies migrations/*.sql in name order, once each. Returns the names applied. */
 export async function migrate(db: Db, dir = MIGRATIONS_DIR): Promise<string[]> {

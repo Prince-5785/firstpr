@@ -33,7 +33,7 @@ export default async function AdminStatsPage() {
     <div className="mx-auto max-w-2xl space-y-8">
       <header>
         <p className="kicker kicker-dot">Admin</p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance text-ink">Funnel</h1>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight">Funnel</h1>
         <p className="mt-2 text-muted">Sign-ups to merged pull requests.</p>
       </header>
       <div className="card overflow-x-auto p-0">

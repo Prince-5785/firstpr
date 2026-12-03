@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { AppError } from "../errors";
 import type { Logger } from "../logger";
 
-export const GITHUB_API = "https://api.github.com";
+const GITHUB_API = "https://api.github.com";
 
 export class GitHubError extends Error {
   constructor(

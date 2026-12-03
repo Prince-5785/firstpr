@@ -34,7 +34,7 @@ export interface IssueSignals {
 }
 
 export const CLAIM_WINDOW_DAYS = 14;
-export const CROWDED_THRESHOLD = 2;
+const CROWDED_THRESHOLD = 2;
 
 export function analyseTimeline(events: GhTimelineEvent[], now: Date, repo?: string): IssueSignals {
   const claimants = new Set<string>();

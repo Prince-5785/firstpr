@@ -93,12 +93,7 @@ export function Dashboard({ publicProfile, login }: { publicProfile: boolean; lo
           className="rounded-card border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200"
         >
           You claimed{" "}
-          <a
-            className="link-quiet font-medium wrap-anywhere [word-break:break-word]"
-            href={s.issueUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a className="link-quiet font-medium" href={s.issueUrl} target="_blank" rel="noreferrer">
             {s.title}
           </a>{" "}
           {s.claimedAt ? timeAgo(s.claimedAt) : ""} and there is no PR yet. Post a short update on the issue,
@@ -129,7 +124,7 @@ export function Dashboard({ publicProfile, login }: { publicProfile: boolean; lo
 
       <section>
         <h2 className="kicker mb-3">Your pull requests</h2>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {GROUPS.map(([key, label]) => (
             <PrGroupCard key={key} group={key} label={label} prs={data.prs[key]} />
           ))}
@@ -180,12 +175,7 @@ export function SavedRow({
           {s.repo}
           <span className={`badge font-sans ${STATUS_TONE[s.status] ?? ""}`}>{STATUS_LABEL[s.status]}</span>
         </p>
-        <a
-          href={s.issueUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-1 block link-quiet font-medium wrap-anywhere [word-break:break-word]"
-        >
+        <a href={s.issueUrl} target="_blank" rel="noreferrer" className="mt-1 block link-quiet font-medium">
           {s.title}
         </a>
         {s.prUrl && (
@@ -241,12 +231,7 @@ export function PrGroupCard({ group, label, prs }: { group: PrGroup; label: stri
       <ul className="space-y-3 text-sm">
         {prs.map((pr: PrSummary) => (
           <li key={pr.url}>
-            <a
-              href={pr.url}
-              target="_blank"
-              rel="noreferrer"
-              className="link-quiet font-medium wrap-anywhere [word-break:break-word]"
-            >
+            <a href={pr.url} target="_blank" rel="noreferrer" className="link-quiet font-medium">
               {pr.title}
             </a>
             <span className="text-muted tabular-nums">

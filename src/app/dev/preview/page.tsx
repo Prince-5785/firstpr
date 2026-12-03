@@ -55,7 +55,7 @@ export default function PreviewPage() {
   return (
     <div className="space-y-12">
       <header className="space-y-2">
-        <h1 className="text-balance text-3xl font-bold text-ink">Styleguide</h1>
+        <h1 className="text-3xl font-bold">Styleguide</h1>
         <p className="text-muted">Fixture data only. Hidden in production.</p>
       </header>
 

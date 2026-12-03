@@ -77,7 +77,7 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
   const hiddenTotal = Object.values(result?.hidden ?? {}).reduce((a, b) => a + b, 0);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <FilterBar filters={filters} set={set} languages={languages} topics={topics} />
 
       <section aria-live="polite" aria-busy={loading} className="space-y-4">

@@ -26,3 +26,11 @@ export const TAKEN_LABELS: Record<string, string> = {
   linked_pr: "Just got taken: a pull request is already open",
   closed: "This issue was closed",
 };
+
+/** For values put into email HTML. */
+export function escapeHtml(s: string): string {
+  return s.replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string,
+  );
+}

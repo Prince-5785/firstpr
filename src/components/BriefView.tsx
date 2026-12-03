@@ -145,12 +145,12 @@ export function BriefingArticle({
         <p className="kicker kicker-dot normal-case tracking-wide">
           {b.issue.repo} <span className="tabular-nums">#{b.issue.number}</span>
         </p>
-        <h2 className="text-2xl font-bold text-balance text-ink">
+        <h2 className="text-2xl font-bold">
           <a
             href={b.issue.url}
             target="_blank"
             rel="noreferrer"
-            className="wrap-anywhere [word-break:break-word] transition-colors hover:text-brand-ink"
+            className="transition-colors hover:text-brand-ink"
           >
             {b.issue.title}
           </a>
@@ -218,12 +218,7 @@ export function BriefingArticle({
           <ul className="list-disc space-y-1 pl-5 text-sm">
             {b.similar_prs.map((p) => (
               <li key={p.url}>
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="link-quiet wrap-anywhere [word-break:break-word] text-brand-ink"
-                >
+                <a href={p.url} target="_blank" rel="noreferrer" className="link-quiet text-brand-ink">
                   {p.title}
                 </a>{" "}
                 <span className="font-mono text-xs text-muted">touched {p.file}</span>

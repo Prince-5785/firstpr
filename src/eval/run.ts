@@ -5,6 +5,7 @@ import { validateBriefing } from "../domain/briefing";
 import { hitAtK, mean, recallAtK } from "../domain/metrics";
 import { parseIssueUrl } from "../domain/urls";
 import { buildBriefingContext } from "../services/briefingContext";
+import { pct } from "../lib/format";
 
 export interface EvalCase {
   issue_url: string;
@@ -80,7 +81,6 @@ export function summarise(results: CaseResult[], pick: (r: CaseResult) => string
 export const pickBaseline = (r: CaseResult) => r.baseline;
 export const pickLlm = (r: CaseResult) => r.llm;
 
-const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 
 export function evalMarkdownEntry(date: string, note: string, baseline: ModeSummary, llm: ModeSummary | null, modelInvented: number, human: number | null, llmModel?: string): string {
   const lines = [

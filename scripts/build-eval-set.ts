@@ -9,6 +9,7 @@ import { caseFromPr, searchCandidatePrs } from "../src/eval/cases";
 import type { EvalCase } from "../src/eval/run";
 import { GitHubClient } from "../src/lib/github/client";
 import { createDiskFetch } from "../src/lib/github/diskFetch";
+import { sleep } from "../src/lib/async";
 
 const { values } = parseArgs({
   options: {
@@ -19,8 +20,6 @@ const { values } = parseArgs({
 const COUNT = Number(values.count);
 const LANGUAGES = ["TypeScript", "JavaScript", "Python", "Go", "Rust", "Java", "Ruby", "C++"];
 const PER_LANGUAGE = Math.ceil(COUNT / LANGUAGES.length) + 1;
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 const gh = new GitHubClient({
   token: process.env.GITHUB_TOKEN,
   fetch: createDiskFetch("data/raw-eval", "cache", fetch, undefined, { retries: 6, backoffMs: 60_000 }),

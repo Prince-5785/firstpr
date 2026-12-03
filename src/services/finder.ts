@@ -15,7 +15,7 @@ import type { IssueSignalsService } from "./issueSignals";
 import { repoHiddenReason, type RepoStatsService } from "./repoStats";
 
 export const BEGINNER_LABELS = ["good first issue", "beginner", "easy", "first-timers-only"];
-export const EXTRA_LABELS = ["help wanted"];
+const EXTRA_LABELS = ["help wanted"];
 export const SEARCH_TTL_MS = 10 * 60_000;
 /** The fast first response accepts searches up to this old: the 6-hourly cron keeps common languages warm. */
 export const STALE_SEARCH_MS = 7 * 3_600_000;
@@ -86,7 +86,7 @@ export interface FinderResult {
   complete: boolean;
 }
 
-export function buildSearchQuery(lang: string, labels: string[], now: Date): string {
+function buildSearchQuery(lang: string, labels: string[], now: Date): string {
   const since = new Date(now.getTime() - 60 * 86_400_000).toISOString().slice(0, 10);
   const labelQ = labels.map((l) => `"${l}"`).join(",");
   return `is:issue is:open no:assignee -linked:pr archived:false label:${labelQ} language:"${lang}" updated:>${since}`;
