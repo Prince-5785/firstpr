@@ -38,6 +38,7 @@ describe("request timing", () => {
         path: "/api/cron",
         status: 401,
         durationMs: expect.any(Number),
+        error: { code: "unauthorized", message: "Sign in required" },
       }),
     );
   });

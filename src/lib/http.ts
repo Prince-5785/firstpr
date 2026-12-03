@@ -9,25 +9,24 @@ export function json(data: unknown, init?: ResponseInit): Response {
   return Response.json(data, init);
 }
 
-function errorResponse(err: unknown, c?: Container): Response {
+interface ApiErrorBody {
+  code: string;
+  message: string;
+  [detail: string]: unknown;
+}
+
+/** Maps a thrown error to the status and `{ error }` body the client gets; unknown errors are logged here. */
+function toApiError(err: unknown, c?: Container): { status: number; error: ApiErrorBody } {
   if (err instanceof AppError) {
-    return json({ error: { code: err.code, message: err.message, ...err.details } }, { status: err.status });
+    return { status: err.status, error: { code: err.code, message: err.message, ...err.details } };
   }
   if (err instanceof ZodError) {
-    return json(
-      {
-        error: {
-          code: "bad_request",
-          message: "Invalid input",
-          issues: err.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
-        },
-      },
-      { status: 400 },
-    );
+    const issues = err.issues.map((i) => ({ path: i.path.join("."), message: i.message }));
+    return { status: 400, error: { code: "bad_request", message: "Invalid input", issues } };
   }
   c?.logger.error("unhandled error", { err });
   if (!c) console.error(err);
-  return json({ error: { code: "internal", message: "Something went wrong" } }, { status: 500 });
+  return { status: 500, error: { code: "internal", message: "Something went wrong" } };
 }
 
 type Handler<P> = (req: Request, ctx: { c: Container; params: P }) => Promise<Response>;
@@ -38,19 +37,24 @@ export function route<P = Record<string, never>>(handler: Handler<P>) {
     const started = performance.now();
     let c: Container | undefined;
     let res: Response;
+    let error: ApiErrorBody | undefined;
     try {
       c = await getContainer();
       const params = (await ctx?.params) ?? ({} as P);
       res = await handler(req, { c, params });
     } catch (err) {
-      res = errorResponse(err, c);
+      const mapped = toApiError(err, c);
+      error = mapped.error;
+      res = json({ error }, { status: mapped.status });
     }
-    // One line per request: p95 per route comes from the log platform (e.g. Vercel log drains).
+    // One line per request: p95 per route comes from the log platform (e.g. Vercel log drains). Failed
+    // requests carry the error the client saw, so a 429 says whether GitHub or the AI was busy.
     c?.logger.info("request", {
       method: req.method,
       path: new URL(req.url).pathname,
       status: res.status,
       durationMs: Math.round(performance.now() - started),
+      error,
     });
     return res;
   };
