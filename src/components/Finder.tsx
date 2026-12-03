@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, SearchX } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { mapLimit } from "@/lib/async";
 import { HIDDEN_LABELS } from "@/lib/format";
 import type { FinderResult } from "@/services/finder";
@@ -36,14 +36,20 @@ export const INITIAL: Filters = {
  * Shows a fast first answer (cached searches and claim checks), fills "score pending" repos, then loads
  * the full, freshly checked list once (SPEC §8).
  */
-async function fetchIssues(f: Filters, onPartial: (r: FinderResult) => void): Promise<FinderResult> {
+async function fetchIssues(
+  f: Filters,
+  onPartial: (r: FinderResult) => void,
+  signal: AbortSignal,
+): Promise<FinderResult> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(f)) if (v !== "" && v !== false) qs.set(k, String(v));
-  const first = await api<FinderResult>(`/api/issues?${qs}&phase=fast`);
-  if (first.complete && first.pendingRepos.length === 0) return first;
+  const first = await api<FinderResult>(`/api/issues?${qs}&phase=fast`, { signal });
+  if (first.complete) return first;
   onPartial(first);
-  await mapLimit(first.pendingRepos, 4, (repo) => api(`/api/repo-stats/${repo}`).catch(() => null));
-  return api<FinderResult>(`/api/issues?${qs}&phase=full`);
+  await mapLimit(first.pendingRepos, 4, (repo) =>
+    api(`/api/repo-stats/${repo}`, { signal }).catch(() => null),
+  );
+  return api<FinderResult>(`/api/issues?${qs}&phase=full`, { signal });
 }
 
 export function Finder({ languages, topics }: { languages: string[]; topics: string[] }) {
@@ -52,17 +58,26 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const run = useCallback(
-    (f: Filters) =>
-      fetchIssues(f, setResult)
-        .then(setResult, (e: Error) => setError(e.message))
-        .finally(() => setLoading(false)),
-    [],
-  );
+  const inflight = useRef<AbortController | null>(null);
+
+  // Each run cancels the one before it, so a slow answer for old filters can't replace the current list.
+  const run = useCallback(async (f: Filters) => {
+    inflight.current?.abort();
+    const { signal } = (inflight.current = new AbortController());
+    try {
+      const r = await fetchIssues(f, (partial) => !signal.aborted && setResult(partial), signal);
+      if (!signal.aborted) setResult(r);
+    } catch (e) {
+      if (!signal.aborted) setError((e as Error).message);
+    } finally {
+      if (!signal.aborted) setLoading(false);
+    }
+  }, []);
   const checking = loading && result?.issues.some((i) => i.checkedAt === null);
 
   useEffect(() => {
     void run(INITIAL);
+    return () => inflight.current?.abort();
   }, [run]);
 
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => {

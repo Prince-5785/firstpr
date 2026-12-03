@@ -56,7 +56,7 @@ export class BriefingService {
     if (!issue) throw notFound("Issue not found or not visible to you");
     if (issue.pull_request) throw badRequest("That URL is a pull request, not an issue");
 
-    const status = await this.signals.check(gh, ref.url);
+    const status = await this.signals.check(gh, ref.url, issue);
     const day = utcDay(this.clock.now());
     const cached = await this.cache.getBriefing<StoredBriefing>(ref.url, issue.updated_at);
     if (cached) {

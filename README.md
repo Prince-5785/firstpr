@@ -55,6 +55,7 @@ GitHub OAuth app callback URL: `{APP_URL}/api/auth/callback/github`.
 | Variable | Required | Purpose |
 |---|---|---|
 | `DATABASE_URL` | yes | Postgres connection string |
+| `DATABASE_CA_CERT` | recommended | The database's CA certificate (PEM). Without it TLS is on but the server isn't verified |
 | `AUTH_SECRET` | yes | Auth.js session secret, also signs unsubscribe links |
 | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | yes | GitHub OAuth app |
 | `TOKEN_ENCRYPTION_KEY` | yes | 32 bytes base64; encrypts users' GitHub tokens at rest |

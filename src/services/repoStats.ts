@@ -4,7 +4,7 @@ import type { GhCommunityProfile, GhComment, GhPull, GhRepo, GhReview } from "..
 import type { Logger } from "../lib/logger";
 import { isMaintainer } from "../domain/claims";
 import { detectPrRestriction, extractAiPolicy, requiresAssignment } from "../domain/repoRules";
-import { median } from "../domain/score";
+import { computeScore, daysBetween, median, type ScoreResult } from "../domain/score";
 import type { RepoStats, RepoStatsRepo } from "../repositories/repoStats";
 
 const STATS_TTL_MS = 24 * 3600_000;
@@ -89,10 +89,11 @@ export class RepoStatsService {
     if (!meta) return null;
     const repo = meta.full_name;
 
-    const [pulls, community, readme] = await Promise.all([
+    const [pulls, community, readme, hasDeepwiki] = await Promise.all([
       gh.getOrNull<GhPull[]>(`/repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100`),
       gh.getOrNull<GhCommunityProfile>(`/repos/${repo}/community/profile`),
       gh.getOrNull<string>(`/repos/${repo}/readme`, { accept: "application/vnd.github.raw+json" }),
+      this.deepwikiExists(repo),
     ]);
 
     const newcomer = newcomerPrs(pulls ?? [], now);
@@ -137,7 +138,7 @@ export class RepoStatsService {
       prRestrictionReason: restriction.reason,
       aiPolicy: extractAiPolicy(contributing) ?? extractAiPolicy(readme ?? ""),
       assignmentRequired: requiresAssignment(contributing),
-      hasDeepwiki: await this.deepwikiExists(repo),
+      hasDeepwiki,
       computedAt: now,
     };
     await this.repo.upsert(stats);
@@ -159,6 +160,25 @@ export class RepoStatsService {
 }
 
 const INACTIVE_DAYS = 90;
+
+/** Merge Likelihood from a repo's stats; without `issue` only the repo-level parts are known. */
+export function scoreFromStats(
+  s: RepoStats,
+  now: Date,
+  issue?: { lastActivity: string; recentClaim: boolean },
+): ScoreResult {
+  return computeScore({
+    newcomerMergeRate: s.newcomerMergeRate,
+    newcomerSample: s.newcomerPrSample,
+    medianFirstResponseHours: s.medianFirstResponseHours,
+    daysSinceRepoActivity: s.pushedAt ? daysBetween(s.pushedAt, now) : null,
+    daysSinceIssueActivity: issue ? daysBetween(issue.lastActivity, now) : null,
+    hasContributing: s.hasContributing,
+    hasLicense: s.hasLicense,
+    hasCodeOfConduct: s.hasCoc,
+    recentClaim: issue?.recentClaim ?? false,
+  });
+}
 
 /** Hard filters at repo level (SPEC F2). Returns the reason to hide, or null. */
 export function repoHiddenReason(s: RepoStats, now: Date): string | null {

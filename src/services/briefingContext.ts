@@ -47,15 +47,16 @@ export async function buildBriefingContext(
   issue: { title: string; body: string },
   opts: ContextOptions,
 ): Promise<BriefingContext> {
-  const [tree, readme, contributing] = await Promise.all([
+  const [tree, readme] = await Promise.all([
     gh.getOrNull<GhTree>(`/repos/${repo}/git/trees/${encodeURIComponent(opts.ref)}?recursive=1`),
     gh.getOrNull<string>(`/repos/${repo}/readme?ref=${encodeURIComponent(opts.ref)}`, {
       accept: "application/vnd.github.raw+json",
     }),
-    findContributing(gh, repo, opts.ref),
   ]);
   const treePaths = (tree?.tree ?? []).filter((t) => t.type === "blob").map((t) => t.path);
   const treeSet = new Set(treePaths);
+  // Read while code search and history run below; awaited at the end.
+  const contributing = readContributing(gh, repo, opts.ref, treePaths);
   const keywords = extractKeywords(issue.title, issue.body, MAX_TREE_KEYWORDS);
 
   // Code search only covers the default branch: keep hits that also exist at `ref` (PROOF_PLAN §2).
@@ -99,7 +100,7 @@ export async function buildBriefingContext(
     candidates,
     snippets,
     readme: readme ?? "",
-    contributing,
+    contributing: await contributing,
   };
 }
 
@@ -161,18 +162,18 @@ async function mostChangedFiles(
     }));
 }
 
-const CONTRIBUTING_PATHS = [
-  "CONTRIBUTING.md",
-  ".github/CONTRIBUTING.md",
-  "docs/CONTRIBUTING.md",
-  "CONTRIBUTING.rst",
-  "CONTRIBUTING",
-];
+/** Where GitHub itself looks for CONTRIBUTING: root, .github/ or docs/, any case or extension. */
+const CONTRIBUTING = /^(?:\.github\/|docs\/)?contributing(?:\.[a-z]+)?$/i;
 
-async function findContributing(gh: GitHubClient, repo: string, ref: string): Promise<string> {
-  for (const p of CONTRIBUTING_PATHS) {
-    const text = await gh.getFileText(repo, p, ref);
-    if (typeof text === "string") return text;
-  }
-  return "";
+/** The guide found in the tree (root first), so it costs one request, or none when the repo has no guide. */
+function readContributing(gh: GitHubClient, repo: string, ref: string, treePaths: string[]): Promise<string> {
+  const path = treePaths
+    .filter((p) => CONTRIBUTING.test(p))
+    .sort((a, b) => a.split("/").length - b.split("/").length)[0];
+  if (!path) return Promise.resolve("");
+  // Handled now, not at the later await: an unhandled rejection in between would crash the process.
+  return gh.getFileText(repo, path, ref).then(
+    (text) => text ?? "",
+    () => "",
+  );
 }

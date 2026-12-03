@@ -28,26 +28,26 @@ export function Watchlist({
       .catch((e: Error) => setMsg(e.message));
   }, []);
 
-  async function add() {
+  /** Runs a user action, clearing the last message and showing the error if it fails. */
+  async function attempt(action: () => Promise<void>) {
     setMsg(null);
     try {
-      setRepos(
-        (await api<{ repos: string[] }>("/api/me/watchlist", { method: "POST", body: { repo: draft } }))
-          .repos,
-      );
-      setDraft("");
+      await action();
     } catch (e) {
       setMsg((e as Error).message);
     }
   }
-  async function remove(repo: string) {
-    setRepos(
-      (await api<{ repos: string[] }>("/api/me/watchlist", { method: "DELETE", body: { repo } })).repos,
-    );
-  }
-  async function saveDigest() {
-    setMsg(null);
-    try {
+  const watchlist = (method: "POST" | "DELETE", repo: string) =>
+    api<{ repos: string[] }>("/api/me/watchlist", { method, body: { repo } }).then((r) => setRepos(r.repos));
+
+  const add = () =>
+    attempt(async () => {
+      await watchlist("POST", draft);
+      setDraft("");
+    });
+  const remove = (repo: string) => attempt(() => watchlist("DELETE", repo));
+  const saveDigest = () =>
+    attempt(async () => {
       const r = await api<{
         profile: { email: string | null; emailVerified: boolean };
         confirmationSent: boolean;
@@ -63,19 +63,12 @@ export function Watchlist({
       else if (r.profile.email && !r.profile.emailVerified)
         setMsg("Saved. This address isn't confirmed yet, so no digest is sent. Use “Resend link”.");
       else setMsg("Saved.");
-    } catch (e) {
-      setMsg((e as Error).message);
-    }
-  }
-  async function resend() {
-    setMsg(null);
-    try {
+    });
+  const resend = () =>
+    attempt(async () => {
       await api("/api/verify-email", { method: "POST", body: {} });
       setMsg(`We sent a new confirmation link to ${saved.email}.`);
-    } catch (e) {
-      setMsg((e as Error).message);
-    }
-  }
+    });
   // Status of the address as saved; while the field is being edited it doesn't apply yet.
   const emailStatus: EmailStatus =
     !saved.email || saved.email.toLowerCase() !== mail.trim().toLowerCase()

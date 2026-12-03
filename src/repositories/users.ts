@@ -78,6 +78,13 @@ export class UsersRepo {
     email: string | null;
     accessTokenEnc: string;
   }): Promise<{ user: User; created: boolean }> {
+    // GitHub frees a login on rename. A stale row still holding it would block the new owner's sign-in;
+    // '#' can't appear in a real login, and the old owner's next sign-in restores theirs.
+    await this.db.query(
+      `update users set github_login = github_login || '#' || id
+       where lower(github_login) = lower($2) and github_id <> $1`,
+      [input.githubId, input.login],
+    );
     const rows = await this.db.query<Row & { inserted: boolean }>(
       // GitHub only exposes verified addresses, so an email taken from GitHub counts as confirmed.
       `insert into users (github_id, github_login, avatar_url, email, email_verified_at, access_token_enc)

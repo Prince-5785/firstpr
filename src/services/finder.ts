@@ -6,13 +6,13 @@ import type { Logger } from "../lib/logger";
 import { rankForUser, SWARM_WINDOW_DAYS } from "../domain/antiSwarm";
 import { isCrowded } from "../domain/claims";
 import { estimateDifficulty, type DifficultyResult } from "../domain/difficulty";
-import { computeScore, daysBetween, type ScorePart } from "../domain/score";
+import { daysBetween, type ScorePart } from "../domain/score";
 import { issueUrl, repoFromApiUrl } from "../domain/urls";
 import type { CacheRepo, ImpressionsRepo } from "../repositories/misc";
 import type { RepoStats } from "../repositories/repoStats";
 import type { User } from "../repositories/users";
 import type { IssueSignalsService } from "./issueSignals";
-import { repoHiddenReason, type RepoStatsService } from "./repoStats";
+import { repoHiddenReason, scoreFromStats, type RepoStatsService } from "./repoStats";
 
 export const BEGINNER_LABELS = ["good first issue", "beginner", "easy", "first-timers-only"];
 const EXTRA_LABELS = ["help wanted"];
@@ -82,7 +82,7 @@ export interface FinderResult {
   hidden: Record<string, number>;
   languages: string[];
   topicFallback: boolean;
-  /** false: some searches were stale or some cards unchecked; ask again with phase=full. */
+  /** false: a search was stale, a card unchecked or a repo's stats pending; ask again with phase=full. */
   complete: boolean;
 }
 
@@ -190,7 +190,9 @@ export class FinderService {
           continue;
         }
       }
-      const prelim = s ? this.score(issue, s, null, now).score : 50;
+      const prelim = s
+        ? scoreFromStats(s, now, { lastActivity: issue.updated_at, recentClaim: false }).score
+        : 50;
       candidates.push({ issue, repo, stats: s, prelim });
     }
     candidates.sort((a, b) => b.prelim - a.prelim);
@@ -211,7 +213,7 @@ export class FinderService {
       }
       const lastActivity = sig?.signals.lastCommentAt ?? c.issue.updated_at;
       const scored = c.stats
-        ? this.score(c.issue, c.stats, sig?.signals.recentClaim ?? null, now, lastActivity)
+        ? scoreFromStats(c.stats, now, { lastActivity, recentClaim: sig?.signals.recentClaim ?? false })
         : null;
       cards.push({
         url,
@@ -291,29 +293,18 @@ export class FinderService {
       .slice(0, RESULT_LIMIT)
       .map((r) => ({ ...r.card, demoted: r.demoted }));
 
-    await this.impressions.record(
-      user.id,
-      ranked.map((c) => c.url),
-      "shown",
-      now,
-    );
     const pendingRepos = [...new Set(ranked.filter((c) => c.pending).map((c) => c.repo))];
+    const complete =
+      pendingRepos.length === 0 && results.every((r) => r.fresh) && ranked.every((c) => c.checkedAt !== null);
+    // An incomplete fast answer is followed by the full one: record the list the user ends up with, once.
+    if (!fast || complete)
+      await this.impressions.record(
+        user.id,
+        ranked.map((c) => c.url),
+        "shown",
+        now,
+      );
     this.logger.debug("finder", { user: user.id, shown: ranked.length, hidden });
-    const complete = results.every((r) => r.fresh) && ranked.every((c) => c.checkedAt !== null);
     return { issues: ranked, pendingRepos, hidden, languages, topicFallback, complete };
-  }
-
-  score(issue: GhIssue, s: RepoStats, recentClaim: boolean | null, now: Date, lastActivity?: string) {
-    return computeScore({
-      newcomerMergeRate: s.newcomerMergeRate,
-      newcomerSample: s.newcomerPrSample,
-      medianFirstResponseHours: s.medianFirstResponseHours,
-      daysSinceRepoActivity: s.pushedAt ? daysBetween(s.pushedAt, now) : null,
-      daysSinceIssueActivity: daysBetween(lastActivity ?? issue.updated_at, now),
-      hasContributing: s.hasContributing,
-      hasLicense: s.hasLicense,
-      hasCodeOfConduct: s.hasCoc,
-      recentClaim: recentClaim ?? false,
-    });
   }
 }

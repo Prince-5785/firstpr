@@ -23,7 +23,7 @@ function briefRoutes(): FakeRoute[] {
       body: {
         sha: "t",
         truncated: false,
-        tree: ["src/utils/format.ts", "src/index.ts", "README.md", "test/format.test.ts"]
+        tree: ["src/utils/format.ts", "src/index.ts", "README.md", "CONTRIBUTING.md", "test/format.test.ts"]
           .map((path) => ({ path, type: "blob" }))
           .concat([{ path: "src", type: "tree" }]),
       },
@@ -136,6 +136,12 @@ describe("POST /api/brief (SPEC F5)", () => {
     expect(briefing.rules).toMatchObject({ assignmentRequired: true, testCommand: "npm test" });
     expect(briefing.deepwiki_url).toBe("https://deepwiki.com/good/repo");
     expect(briefing.model).toBe("test-model");
+    // The issue is read once: the live status check reuses it.
+    expect(env.gh.calls.filter((c) => c === "GET /repos/good/repo/issues/1")).toHaveLength(1);
+    // CONTRIBUTING comes from the tree: one read at the briefed ref, no probing of other paths.
+    expect(env.gh.calls.filter((c) => /contributing.*\?ref=/i.test(c))).toEqual([
+      "GET /repos/good/repo/contents/CONTRIBUTING.md?ref=main",
+    ]);
   });
 
   it("sends the LLM only tree paths, capped snippets, and code-search hits that exist in the tree", async () => {

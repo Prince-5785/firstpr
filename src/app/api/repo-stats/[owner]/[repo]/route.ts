@@ -1,8 +1,7 @@
-import { computeScore, daysBetween } from "@/domain/score";
 import { isRepoFullName } from "@/domain/urls";
 import { badRequest, notFound } from "@/lib/errors";
 import { json, requireUser, route } from "@/lib/http";
-import { repoHiddenReason } from "@/services/repoStats";
+import { repoHiddenReason, scoreFromStats } from "@/services/repoStats";
 
 export const dynamic = "force-dynamic";
 
@@ -14,16 +13,6 @@ export const GET = route<{ owner: string; repo: string }>(async (_req, { c, para
   const stats = (await c.services.repoStats.getOrCompute(gh, [name], 1)).get(name.toLowerCase());
   if (!stats) throw notFound("Repository not found");
   const now = c.clock.now();
-  const { score, parts } = computeScore({
-    newcomerMergeRate: stats.newcomerMergeRate,
-    newcomerSample: stats.newcomerPrSample,
-    medianFirstResponseHours: stats.medianFirstResponseHours,
-    daysSinceRepoActivity: stats.pushedAt ? daysBetween(stats.pushedAt, now) : null,
-    daysSinceIssueActivity: null,
-    hasContributing: stats.hasContributing,
-    hasLicense: stats.hasLicense,
-    hasCodeOfConduct: stats.hasCoc,
-    recentClaim: false,
-  });
+  const { score, parts } = scoreFromStats(stats, now);
   return json({ stats, hiddenReason: repoHiddenReason(stats, now), repoScore: score, parts });
 });

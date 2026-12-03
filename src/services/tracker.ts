@@ -11,12 +11,12 @@ import {
   type PrSummary,
 } from "../domain/prs";
 import { parseIssueUrl, repoFromApiUrl } from "../domain/urls";
-import { computeScore, daysBetween } from "../domain/score";
 import type { EventsRepo, ImpressionsRepo } from "../repositories/misc";
 import type { RepoStatsRepo } from "../repositories/repoStats";
 import type { SavedIssue, SavedIssuesRepo, SavedStatus } from "../repositories/savedIssues";
 import type { User } from "../repositories/users";
 import type { IssueSignalsService, IssueStatus } from "./issueSignals";
+import { scoreFromStats } from "./repoStats";
 
 export interface SavedIssueView extends SavedIssue {
   claimReminder: boolean;
@@ -44,15 +44,8 @@ export class TrackerService {
   private async scoreNow(status: IssueStatus, repo: string, now: Date): Promise<number | null> {
     const s = await this.repoStats.get(repo);
     if (!s) return null;
-    return computeScore({
-      newcomerMergeRate: s.newcomerMergeRate,
-      newcomerSample: s.newcomerPrSample,
-      medianFirstResponseHours: s.medianFirstResponseHours,
-      daysSinceRepoActivity: s.pushedAt ? daysBetween(s.pushedAt, now) : null,
-      daysSinceIssueActivity: daysBetween(status.signals.lastCommentAt ?? status.updatedAt, now),
-      hasContributing: s.hasContributing,
-      hasLicense: s.hasLicense,
-      hasCodeOfConduct: s.hasCoc,
+    return scoreFromStats(s, now, {
+      lastActivity: status.signals.lastCommentAt ?? status.updatedAt,
       recentClaim: status.signals.recentClaim,
     }).score;
   }

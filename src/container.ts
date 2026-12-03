@@ -55,7 +55,7 @@ export function createContainer(deps: ContainerDeps) {
     cache: new CacheRepo(db),
   };
   const repoStats = new RepoStatsService(repos.repoStats, deps.httpFetch, clock, logger);
-  const signals = new IssueSignalsService(repos.cache, clock);
+  const signals = new IssueSignalsService(repos.cache, clock, logger);
   const services = {
     repoStats,
     signals,
@@ -138,14 +138,14 @@ const unconfiguredLlm: BriefingLlm = {
   },
 };
 
-let current: Container | undefined;
+let current: Promise<Container> | undefined;
 
 export async function buildProductionContainer(config = getConfig()): Promise<Container> {
   const { createPgDb } = await import("./lib/db/pg");
   const logger = createLogger(config.LOG_LEVEL);
   const etagCache = new EtagCache();
   return createContainer({
-    db: createPgDb(requireValue(config, "DATABASE_URL")),
+    db: createPgDb(requireValue(config, "DATABASE_URL"), config.DATABASE_CA_CERT),
     config,
     logger,
     github: (token) => new GitHubClient({ token, etagCache, logger }),
@@ -164,12 +164,16 @@ export async function buildProductionContainer(config = getConfig()): Promise<Co
   });
 }
 
-export async function getContainer(): Promise<Container> {
-  current ??= await buildProductionContainer();
+/** One container per process: concurrent cold requests share one build, and a failed build is retried. */
+export function getContainer(): Promise<Container> {
+  current ??= buildProductionContainer().catch((err: unknown) => {
+    current = undefined;
+    throw err;
+  });
   return current;
 }
 
 /** Tests inject a container built on PGlite and fake GitHub/LLM. */
 export function setContainer(c: Container | undefined): void {
-  current = c;
+  current = c && Promise.resolve(c);
 }

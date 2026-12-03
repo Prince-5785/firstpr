@@ -4,7 +4,7 @@ import { GET as cronRefresh } from "@/app/api/cron/refresh-stats/route";
 import { GET as adminStats } from "@/app/api/admin/stats/route";
 import { GET as unsubGet, POST as unsubPost } from "@/app/api/unsubscribe/route";
 import { GET as getIssues } from "@/app/api/issues/route";
-import { setContainer } from "@/container";
+import { getContainer, setContainer } from "@/container";
 import type { Db } from "@/lib/db/types";
 import { encryptSecret } from "@/lib/crypto";
 import { unsubscribeToken } from "@/services/watchlist";
@@ -244,5 +244,26 @@ describe("token handling", () => {
     const res = await getIssues(req("/api/issues"));
     expect(res.status).toBe(500);
     if (saved) process.env.DATABASE_URL = saved;
+  });
+
+  it("builds the production container once for concurrent requests, and retries a failed build", async () => {
+    const { resetConfigForTests } = await import("@/lib/config");
+    const saved = process.env.DATABASE_URL;
+    setContainer(undefined);
+    try {
+      delete process.env.DATABASE_URL;
+      resetConfigForTests();
+      await expect(getContainer()).rejects.toThrow("DATABASE_URL");
+      process.env.DATABASE_URL = "postgres://u:p@localhost:5432/none"; // the pool connects lazily
+      resetConfigForTests();
+      const [a, b] = await Promise.all([getContainer(), getContainer()]);
+      expect(a).toBe(b);
+      await a.db.close();
+    } finally {
+      if (saved) process.env.DATABASE_URL = saved;
+      else delete process.env.DATABASE_URL;
+      resetConfigForTests();
+      setContainer(env.c);
+    }
   });
 });

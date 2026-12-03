@@ -37,6 +37,17 @@ async function user(login = "alice") {
 }
 
 describe("UsersRepo", () => {
+  it("lets a new owner of a renamed login sign in before the old owner returns", async () => {
+    const sign = (githubId: string, login: string) =>
+      users.upsertFromGithub({ githubId, login, avatarUrl: null, email: null, accessTokenEnc: "t" });
+    const bob = (await sign("1", "bob")).user;
+    // bob renamed to "bobby" on GitHub and hasn't signed in since; someone else registered "bob".
+    const newBob = await sign("2", "bob");
+    expect(newBob.created).toBe(true);
+    expect((await users.getByLogin("bob"))?.id).toBe(newBob.user.id);
+    expect((await sign("1", "bobby")).user).toMatchObject({ id: bob.id, login: "bobby" });
+  });
+
   it("creates on first sign-in and updates login/token later, keeping an existing email", async () => {
     const first = await users.upsertFromGithub({
       githubId: "1",

@@ -3,6 +3,8 @@ import { z } from "zod";
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().min(1).optional(),
+  /** PEM CA certificate of the database server (Supabase: Database settings → SSL certificate). */
+  DATABASE_CA_CERT: z.string().startsWith("-----BEGIN CERTIFICATE-----").optional(),
   AUTH_SECRET: z.string().min(16).optional(),
   AUTH_GITHUB_ID: z.string().optional(),
   AUTH_GITHUB_SECRET: z.string().optional(),

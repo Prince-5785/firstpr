@@ -113,6 +113,16 @@ describe("GET /api/issues (SPEC F2)", () => {
     expect(row?.n).toBe(4);
   });
 
+  it("keeps the list when one timeline read fails: that card stays unchecked", async () => {
+    await signIn(env);
+    env.gh.routes.unshift({ match: "/repos/good/repo/issues/1/timeline", status: 500 });
+    const r = await find();
+    const byNumber = (n: number) => r.issues.find((i) => i.url.endsWith(`/good/repo/issues/${n}`));
+    expect(byNumber(1)?.checkedAt).toBeNull();
+    expect(byNumber(4)?.checkedAt).not.toBeNull();
+    expect(r.complete).toBe(false);
+  });
+
   it("uses the signed-in user's own token", async () => {
     await signIn(env, "bob");
     await find();
@@ -156,6 +166,10 @@ describe("GET /api/issues phase=fast (first cards before claim checks)", () => {
   const searches = () => env.gh.calls.filter((c) => c.includes("/search/issues")).length;
   const timelines = () => env.gh.calls.filter((c) => c.includes("/timeline")).length;
   const later = (ms: number) => (env.clock.current = new Date(env.clock.current.getTime() + ms));
+  const shown = async () =>
+    (
+      await db.query<{ n: number }>("select count(*)::int as n from issue_impressions where kind = 'shown'")
+    )[0]?.n;
 
   it("skips timeline fetches, marks cards unchecked and incomplete; full then checks and hides", async () => {
     await signIn(env);
@@ -175,9 +189,11 @@ describe("GET /api/issues phase=fast (first cards before claim checks)", () => {
         .sort();
     expect(good(fast)).toEqual([1, 3, 4]);
     expect(fast.issues.find((i) => i.number === 4)!.competition).toEqual({ claimants: 0, crowded: false });
+    expect(await shown()).toBe(0); // the full answer follows; only that list counts as shown
 
     const full = await find("tab=all&phase=full");
     expect(full.complete).toBe(true);
+    expect(await shown()).toBe(full.issues.length);
     expect(good(full)).toEqual([1, 4]);
     expect(full.issues.some((i) => i.repo !== "good/repo")).toBe(false);
     expect(full.issues.every((i) => i.checkedAt !== null)).toBe(true);
