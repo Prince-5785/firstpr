@@ -150,7 +150,7 @@ export function BriefingArticle({
             href={b.issue.url}
             target="_blank"
             rel="noreferrer"
-            className="transition-colors hover:text-brand-ink"
+            className="wrap-anywhere transition-colors hover:text-brand-ink"
           >
             {b.issue.title}
           </a>
@@ -218,7 +218,12 @@ export function BriefingArticle({
           <ul className="list-disc space-y-1 pl-5 text-sm">
             {b.similar_prs.map((p) => (
               <li key={p.url}>
-                <a href={p.url} target="_blank" rel="noreferrer" className="link-quiet text-brand-ink">
+                <a
+                  href={p.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="link-quiet wrap-anywhere text-brand-ink"
+                >
                   {p.title}
                 </a>{" "}
                 <span className="font-mono text-xs text-muted">touched {p.file}</span>

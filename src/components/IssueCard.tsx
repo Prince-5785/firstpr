@@ -80,7 +80,9 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
             )}
             <span className="tabular-nums">#{card.number}</span>
           </p>
-          <h2 className="mt-1.5 text-lg leading-snug font-semibold text-balance text-ink">{card.title}</h2>
+          <h2 className="mt-1.5 text-lg leading-snug font-semibold text-balance wrap-anywhere text-ink">
+            {card.title}
+          </h2>
         </div>
         <ScoreBreakdown
           score={card.score}
