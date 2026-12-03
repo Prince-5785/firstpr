@@ -1,0 +1,510 @@
+[
+  {
+    "issue_url": "https://github.com/four-bytes/four-opencode-brain/issues/161",
+    "base_sha": "906b429b581d43d1aaf66b039417ba4f4b7637c0",
+    "expected_files": [
+      "package.json"
+    ],
+    "pr_url": "https://github.com/four-bytes/four-opencode-brain/pull/162",
+    "language": "TypeScript"
+  },
+  {
+    "issue_url": "https://github.com/four-bytes/four-opencode-brain/issues/159",
+    "base_sha": "6cf1999f5097159a1438d4efed24c374c76533cc",
+    "expected_files": [
+      "src/status.ts"
+    ],
+    "pr_url": "https://github.com/four-bytes/four-opencode-brain/pull/160",
+    "language": "TypeScript"
+  },
+  {
+    "issue_url": "https://github.com/wibus-wee/cradle-app/issues/170",
+    "base_sha": "52109f81d61eaa21eca3d475722edb86e245d70f",
+    "expected_files": [
+      "e2e/src/support/pages/work.ts"
+    ],
+    "pr_url": "https://github.com/wibus-wee/cradle-app/pull/171",
+    "language": "TypeScript"
+  },
+  {
+    "issue_url": "https://github.com/ValentinGanchevA1/general/issues/903",
+    "base_sha": "7d0406b8b448b72675435cf1d85c3ca1e4e7a9e0",
+    "expected_files": [
+      "scripts/realtime-block-privacy-e2e.mjs"
+    ],
+    "pr_url": "https://github.com/ValentinGanchevA1/general/pull/923",
+    "language": "TypeScript"
+  },
+  {
+    "issue_url": "https://github.com/ValentinGanchevA1/general/issues/903",
+    "base_sha": "197a42ef4ac57876184742e97d26d1c7b644fac1",
+    "expected_files": [
+      "scripts/realtime-block-privacy-e2e.mjs"
+    ],
+    "pr_url": "https://github.com/ValentinGanchevA1/general/pull/909",
+    "language": "TypeScript"
+  },
+  {
+    "issue_url": "https://github.com/kyma-project/busola/issues/5404",
+    "base_sha": "f415a12d40e0d4a7ccfc1b3b99b61c9373bef452",
+    "expected_files": [
+      "src/shared/components/ResourceDetails/ResourceDetailsCard.scss"
+    ],
+    "pr_url": "https://github.com/kyma-project/busola/pull/5407",
+    "language": "TypeScript"
+  },
+  {
+    "issue_url": "https://github.com/daniel-rose/monorepo/issues/180",
+    "base_sha": "d129e18a9c3dc760bde3dca3aba509dbd8520fef",
+    "expected_files": [
+      ".github/workflows/release.yml",
+      "README.md"
+    ],
+    "pr_url": "https://github.com/daniel-rose/monorepo/pull/181",
+    "language": "TypeScript"
+  },
+  {
+    "issue_url": "https://github.com/valerielinc-ops/frontaliere-si-o-no/issues/7310",
+    "base_sha": "4c88620ab38270ed2157a34715cdf5b3a7a0d4ad",
+    "expected_files": [
+      "scripts/ci/quota-floor-lease.mjs"
+    ],
+    "pr_url": "https://github.com/valerielinc-ops/frontaliere-si-o-no/pull/12604",
+    "language": "TypeScript"
+  },
+  {
+    "issue_url": "https://github.com/Softhook/BioMapping/issues/6",
+    "base_sha": "0510e98752f2a1c4715672310ce96fd00444f820",
+    "expected_files": [
+      "visualiser/src/core/constants.js",
+      "visualiser/src/signal/analyzer.js",
+      "visualiser/src/signal/deconvolution.js"
+    ],
+    "pr_url": "https://github.com/Softhook/BioMapping/pull/7",
+    "language": "JavaScript"
+  },
+  {
+    "issue_url": "https://github.com/Maatify-ltd/js-image-upRight/issues/3",
+    "base_sha": "35f480e7501e3a828141b3a4b345562eb04304a8",
+    "expected_files": [
+      "README.md",
+      "src/upload.js"
+    ],
+    "pr_url": "https://github.com/Maatify-ltd/js-image-upRight/pull/7",
+    "language": "JavaScript"
+  },
+  {
+    "issue_url": "https://github.com/Maatify-ltd/js-image-upRight/issues/2",
+    "base_sha": "88b216d8dfc813cf49255551e742f40f146dd260",
+    "expected_files": [
+      "src/orientation.js"
+    ],
+    "pr_url": "https://github.com/Maatify-ltd/js-image-upRight/pull/6",
+    "language": "JavaScript"
+  },
+  {
+    "issue_url": "https://github.com/ibm-hyper-protect/contract-ui/issues/77",
+    "base_sha": "161433fa0a217f35c2273b7395d84883f0af990d",
+    "expected_files": [
+      "src/components/AuditViewer.jsx",
+      "src/index.scss",
+      "src/styles/modern-theme.scss"
+    ],
+    "pr_url": "https://github.com/ibm-hyper-protect/contract-ui/pull/87",
+    "language": "JavaScript"
+  },
+  {
+    "issue_url": "https://github.com/ibm-hyper-protect/contract-ui/issues/82",
+    "base_sha": "161433fa0a217f35c2273b7395d84883f0af990d",
+    "expected_files": [
+      "package.json",
+      "src/components/AuditorSection.jsx",
+      "src/components/PasswordStrengthMeter.jsx",
+      "src/index.scss"
+    ],
+    "pr_url": "https://github.com/ibm-hyper-protect/contract-ui/pull/89",
+    "language": "JavaScript"
+  },
+  {
+    "issue_url": "https://github.com/Akatuki1121/Akatuki-Knowledge/issues/39",
+    "base_sha": "7edc2cc520dbc7df4c855b8782093111c571dcac",
+    "expected_files": [
+      "docs/BACKGROUND_TASKS.md",
+      "scripts/test_agent_web_research.mjs",
+      "src/agent-web-research.mjs"
+    ],
+    "pr_url": "https://github.com/Akatuki1121/Akatuki-Knowledge/pull/72",
+    "language": "JavaScript"
+  },
+  {
+    "issue_url": "https://github.com/senigami/meeting-companion/issues/52",
+    "base_sha": "7d3c5c25399b1a9ae63134f4781ce20fe0790246",
+    "expected_files": [
+      "public/styles/layout.css"
+    ],
+    "pr_url": "https://github.com/senigami/meeting-companion/pull/57",
+    "language": "JavaScript"
+  },
+  {
+    "issue_url": "https://github.com/senigami/meeting-companion/issues/51",
+    "base_sha": "8df8b74f68e641b4c218cc6d9c65969fa6f49038",
+    "expected_files": [
+      "public/services/transcript-bucket.js"
+    ],
+    "pr_url": "https://github.com/senigami/meeting-companion/pull/53",
+    "language": "JavaScript"
+  },
+  {
+    "issue_url": "https://github.com/eumemic/aios/issues/2168",
+    "base_sha": "3ce65dd339820d394ab07b609268b630aed001e2",
+    "expected_files": [
+      "src/aios/db/queries/sessions.py",
+      "src/aios/services/sessions.py",
+      "src/aios/tools/invoke_session.py",
+      "src/aios/workflows/step.py",
+      "src/aios/workflows/wf_script_host.py"
+    ],
+    "pr_url": "https://github.com/eumemic/aios/pull/2169",
+    "language": "Python"
+  },
+  {
+    "issue_url": "https://github.com/eumemic/aios/issues/2135",
+    "base_sha": "9aa237ecf66b4ac0e0d9b761e2f4f624e3dd5b02",
+    "expected_files": [
+      "openapi.json",
+      "packages/aios-sdk/aios_sdk/_generated/models/__init__.py",
+      "packages/aios-sdk/aios_sdk/_generated/models/vault_credential.py",
+      "packages/aios-sdk/aios_sdk/_generated/models/vault_credential_metadata_type_0.py",
+      "src/aios/models/vaults.py"
+    ],
+    "pr_url": "https://github.com/eumemic/aios/pull/2171",
+    "language": "Python"
+  },
+  {
+    "issue_url": "https://github.com/ok-oldking/ok-wuthering-waves/issues/1682",
+    "base_sha": "61bfa64b2f19eb646a5a3b00974b5b5760d887db",
+    "expected_files": [
+      "src/char/Ciaccona.py"
+    ],
+    "pr_url": "https://github.com/ok-oldking/ok-wuthering-waves/pull/1702",
+    "language": "Python"
+  },
+  {
+    "issue_url": "https://github.com/tatuylonen/wikitextprocessor/issues/420",
+    "base_sha": "93809975b4e8ecd8aa31a6430be8a8e654241e3a",
+    "expected_files": [
+      "src/wikitextprocessor/node_expand.py",
+      "src/wikitextprocessor/parser.py"
+    ],
+    "pr_url": "https://github.com/tatuylonen/wikitextprocessor/pull/421",
+    "language": "Python"
+  },
+  {
+    "issue_url": "https://github.com/SimonDoll/vram_guard/issues/41",
+    "base_sha": "506c2a305b9d9da638617b9ae3f0dc2cd799306b",
+    "expected_files": [
+      "docs/vram-computation.md",
+      "src/vram_guard/_types.py",
+      "src/vram_guard/cli.py",
+      "src/vram_guard/core/hooks.py",
+      "src/vram_guard/core/profiler.py"
+    ],
+    "pr_url": "https://github.com/SimonDoll/vram_guard/pull/50",
+    "language": "Python"
+  },
+  {
+    "issue_url": "https://github.com/SimonDoll/vram_guard/issues/45",
+    "base_sha": "dd546159d67bfc39f1b7453ff789c1e1ca14ff80",
+    "expected_files": [
+      "docs/vram-computation.md",
+      "src/vram_guard/core/engine.py"
+    ],
+    "pr_url": "https://github.com/SimonDoll/vram_guard/pull/49",
+    "language": "Python"
+  },
+  {
+    "issue_url": "https://github.com/NVIDIA/TensorRT-LLM/issues/16967",
+    "base_sha": "d0543dc1cd74b6fb0e35ae7bb52d9a39ad2b7151",
+    "expected_files": [
+      "tensorrt_llm/_torch/speculative/dspark.py"
+    ],
+    "pr_url": "https://github.com/NVIDIA/TensorRT-LLM/pull/16965",
+    "language": "Python"
+  },
+  {
+    "issue_url": "https://github.com/rossumai/claude-marketplace/issues/148",
+    "base_sha": "93b26a6d740897a881915acc0f5462ab417d8c8a",
+    "expected_files": [
+      "plugins/rossum-sa/skills/coupa-bulk-replication/SKILL.md",
+      "plugins/rossum-sa/skills/coupa-bulk-replication/coupa_bulk_import.py"
+    ],
+    "pr_url": "https://github.com/rossumai/claude-marketplace/pull/157",
+    "language": "Python"
+  },
+  {
+    "issue_url": "https://github.com/cilium/cilium/issues/46513",
+    "base_sha": "f1754f107d3df2b4a4781413166fbbdcc2ff2926",
+    "expected_files": [
+      "operator/pkg/ipam/nodemanager/node.go",
+      "operator/pkg/ipam/nodemanager/node_manager.go",
+      "pkg/azure/ipam/instances.go"
+    ],
+    "pr_url": "https://github.com/cilium/cilium/pull/46839",
+    "language": "Go"
+  },
+  {
+    "issue_url": "https://github.com/lib/pq/issues/1331",
+    "base_sha": "c152f32e977b2575300589a8ef213200eb145b9a",
+    "expected_files": [
+      "CHANGELOG.md",
+      "internal/pqtest/pqtest.go",
+      "internal/proto/proto.go",
+      "ssl.go"
+    ],
+    "pr_url": "https://github.com/lib/pq/pull/1332",
+    "language": "Go"
+  },
+  {
+    "issue_url": "https://github.com/NVIDIA/NVSentinel/issues/1704",
+    "base_sha": "e6fd399b03a7bb2a85ccb37f3ad95de3325b88ea",
+    "expected_files": [
+      "health-events-analyzer/pkg/publisher/publisher.go",
+      "health-events-analyzer/pkg/reconciler/reconciler.go"
+    ],
+    "pr_url": "https://github.com/NVIDIA/NVSentinel/pull/1711",
+    "language": "Go"
+  },
+  {
+    "issue_url": "https://github.com/NVIDIA/NVSentinel/issues/1710",
+    "base_sha": "b78f2d59c017426951b0b7317158021bab732736",
+    "expected_files": [
+      "distros/kubernetes/nvsentinel/charts/health-events-analyzer/values.yaml",
+      "distros/kubernetes/nvsentinel/values-tilt.yaml",
+      "docs/configuration/health-events-analyzer.md"
+    ],
+    "pr_url": "https://github.com/NVIDIA/NVSentinel/pull/1712",
+    "language": "Go"
+  },
+  {
+    "issue_url": "https://github.com/NVIDIA/nodewright/issues/569",
+    "base_sha": "ebaf17e6b9a4262855628bb52824a8c2ce29dde9",
+    "expected_files": [
+      "docs/getting-started/installation.md",
+      "docs/getting-started/quickstart.md"
+    ],
+    "pr_url": "https://github.com/NVIDIA/nodewright/pull/570",
+    "language": "Go"
+  },
+  {
+    "issue_url": "https://github.com/NVIDIA/nodewright/issues/567",
+    "base_sha": "48d1827535da11de6c47652e6101f39e8e775e87",
+    "expected_files": [
+      "docs/getting-started/installation.md"
+    ],
+    "pr_url": "https://github.com/NVIDIA/nodewright/pull/568",
+    "language": "Go"
+  },
+  {
+    "issue_url": "https://github.com/AlexStocks/getty/issues/100",
+    "base_sha": "33d84ce338b4403e27073b79d9a54fcdc5c2337d",
+    "expected_files": [
+      "transport/client.go",
+      "transport/connection.go",
+      "transport/server.go",
+      "transport/session.go",
+      "transport/tls.go"
+    ],
+    "pr_url": "https://github.com/AlexStocks/getty/pull/107",
+    "language": "Go"
+  },
+  {
+    "issue_url": "https://github.com/projectdiscovery/nuclei/issues/7825",
+    "base_sha": "a4f855aeee58a0b7f165c2c4c7ebac542d23664c",
+    "expected_files": [
+      "pkg/protocols/http/request.go"
+    ],
+    "pr_url": "https://github.com/projectdiscovery/nuclei/pull/7828",
+    "language": "Go"
+  },
+  {
+    "issue_url": "https://github.com/hahwul/dalfox/issues/1553",
+    "base_sha": "79f618b264bd49290b968c19f3d1f0e9cce05125",
+    "expected_files": [
+      "Cargo.toml"
+    ],
+    "pr_url": "https://github.com/hahwul/dalfox/pull/1557",
+    "language": "Rust"
+  },
+  {
+    "issue_url": "https://github.com/imazen/zenjxl-decoder/issues/22",
+    "base_sha": "b3a0726a08cbe19c4299bbd0d43d3bdde3d7fc7f",
+    "expected_files": [
+      "docs/public-api/zenjxl-decoder.txt",
+      "zenjxl-decoder/src/api/options.rs"
+    ],
+    "pr_url": "https://github.com/imazen/zenjxl-decoder/pull/23",
+    "language": "Rust"
+  },
+  {
+    "issue_url": "https://github.com/imazen/zengif/issues/6",
+    "base_sha": "e076bc89b45c40113e17a2ca1ac7ba39d26aab39",
+    "expected_files": [
+      "README.md"
+    ],
+    "pr_url": "https://github.com/imazen/zengif/pull/9",
+    "language": "Rust"
+  },
+  {
+    "issue_url": "https://github.com/imazen/zenzop/issues/3",
+    "base_sha": "a65d0090a2cff2acf5d0eb7462f44fc4bf5c00f0",
+    "expected_files": [
+      "src/blocksplitter.rs"
+    ],
+    "pr_url": "https://github.com/imazen/zenzop/pull/4",
+    "language": "Rust"
+  },
+  {
+    "issue_url": "https://github.com/igorjs/ward/issues/229",
+    "base_sha": "10817d7582f34644c80156e0ada48a6f8a9f764b",
+    "expected_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "pr_url": "https://github.com/igorjs/ward/pull/266",
+    "language": "Rust"
+  },
+  {
+    "issue_url": "https://github.com/igorjs/ward/issues/262",
+    "base_sha": "f45b7a9dcafcea820fd2f8ed21ad3b5403edb050",
+    "expected_files": [
+      "ward-core/src/grpc/attach.rs",
+      "ward-core/src/sandbox/manager.rs"
+    ],
+    "pr_url": "https://github.com/igorjs/ward/pull/272",
+    "language": "Rust"
+  },
+  {
+    "issue_url": "https://github.com/aakshintala/fiber/issues/2185",
+    "base_sha": "6ebc37710905706f1e70508156a8005cbc7487a3",
+    "expected_files": [
+      "docs/ci.md",
+      "scripts/check",
+      "xtask/src/main.rs",
+      "xtask/src/rules.rs",
+      "xtask/src/rules_tests.rs"
+    ],
+    "pr_url": "https://github.com/aakshintala/fiber/pull/2193",
+    "language": "Rust"
+  },
+  {
+    "issue_url": "https://github.com/johnsideserf/siggy/issues/523",
+    "base_sha": "696de13bd7faab5854f5f71aa7b9c46c6b412ad9",
+    "expected_files": [
+      "install.sh"
+    ],
+    "pr_url": "https://github.com/johnsideserf/siggy/pull/524",
+    "language": "Rust"
+  },
+  {
+    "issue_url": "https://github.com/apache/cloudstack/issues/14354",
+    "base_sha": "437adc81dec08b2fbb6a57461126db56d1a20059",
+    "expected_files": [
+      "systemvm/debian/opt/cloud/bin/cs/CsAddress.py"
+    ],
+    "pr_url": "https://github.com/apache/cloudstack/pull/14355",
+    "language": "Java"
+  },
+  {
+    "issue_url": "https://github.com/rivertw777/ModuDrive-API/issues/818",
+    "base_sha": "017c3f3a343990655895c35273d366c29cbd12ec",
+    "expected_files": [
+      "CLAUDE.md",
+      "build.gradle",
+      "common/infrastructure/observability/build.gradle",
+      "services/storage-service/build.gradle"
+    ],
+    "pr_url": "https://github.com/rivertw777/ModuDrive-API/pull/819",
+    "language": "Java"
+  },
+  {
+    "issue_url": "https://github.com/rivertw777/ModuDrive-API/issues/821",
+    "base_sha": "4289d4c960e61bd8dfe4e91e48532d3340f1e26b",
+    "expected_files": [
+      "common/infrastructure/sqs/src/main/java/com/moduDrive/common/infrastructure/sqs/DeadLetteringErrorHandler.java",
+      "common/infrastructure/sqs/src/main/java/com/moduDrive/common/infrastructure/sqs/SqsAutoConfiguration.java"
+    ],
+    "pr_url": "https://github.com/rivertw777/ModuDrive-API/pull/822",
+    "language": "Java"
+  },
+  {
+    "issue_url": "https://github.com/virtualcell/vcell/issues/1694",
+    "base_sha": "73088a4030b42acc28071c880383a261248f3863",
+    "expected_files": [
+      "vcell-core/src/main/java/cbit/vcell/resource/PropertyLoader.java"
+    ],
+    "pr_url": "https://github.com/virtualcell/vcell/pull/1693",
+    "language": "Java"
+  },
+  {
+    "issue_url": "https://github.com/apache/hudi/issues/19361",
+    "base_sha": "637996c5ab2078dfd858a2a425da8f28af1ce789",
+    "expected_files": [
+      "hudi-trino/src/main/java/io/trino/plugin/hudi/util/HudiAvroSerializer.java"
+    ],
+    "pr_url": "https://github.com/apache/hudi/pull/19483",
+    "language": "Java"
+  },
+  {
+    "issue_url": "https://github.com/apache/hudi/issues/20044",
+    "base_sha": "513edcf8c5e0a811699d2d9db2645252cd158199",
+    "expected_files": [
+      "release/release_guide.md",
+      "scripts/release/cut_release_branch.sh"
+    ],
+    "pr_url": "https://github.com/apache/hudi/pull/20048",
+    "language": "Java"
+  },
+  {
+    "issue_url": "https://github.com/ArcadeData/arcadedb/issues/8766",
+    "base_sha": "5aeb416a677f5d2fc295500413d372d459dad638",
+    "expected_files": [
+      "engine/src/main/java/com/arcadedb/query/opencypher/executor/operators/NodeIndexRangeScan.java",
+      "engine/src/main/java/com/arcadedb/query/opencypher/executor/steps/IndexMinMaxStep.java",
+      "engine/src/main/java/com/arcadedb/query/opencypher/optimizer/AnchorSelector.java",
+      "engine/src/main/java/com/arcadedb/query/opencypher/optimizer/CypherOptimizer.java",
+      "engine/src/main/java/com/arcadedb/query/sql/executor/SelectExecutionPlanner.java"
+    ],
+    "pr_url": "https://github.com/ArcadeData/arcadedb/pull/8769",
+    "language": "Java"
+  },
+  {
+    "issue_url": "https://github.com/eclipse-jdtls/eclipse.jdt.ls/issues/3913",
+    "base_sha": "dd5d8cfaef9d0688ba4c3f9754cd79d25277ca99",
+    "expected_files": [
+      ".github/workflows/codeql-analysis.yml"
+    ],
+    "pr_url": "https://github.com/eclipse-jdtls/eclipse.jdt.ls/pull/3914",
+    "language": "Java"
+  },
+  {
+    "issue_url": "https://github.com/Homebrew/homebrew-core/issues/287708",
+    "base_sha": "dc4f109b34b7a604cb72021bbbc70f585203c44b",
+    "expected_files": [
+      "Formula/a/apache-arrow.rb"
+    ],
+    "pr_url": "https://github.com/Homebrew/homebrew-core/pull/288120",
+    "language": "Ruby"
+  },
+  {
+    "issue_url": "https://github.com/freeCodeCamp/devdocs/issues/744",
+    "base_sha": "f2b81c1b357f32613b3fc93b3900ee404f0fa432",
+    "expected_files": [
+      "assets/javascripts/app/app.js",
+      "assets/javascripts/app/settings.js",
+      "assets/javascripts/models/doc.js",
+      "assets/javascripts/templates/pages/settings_tmpl.js",
+      "assets/javascripts/views/content/settings_page.js"
+    ],
+    "pr_url": "https://github.com/freeCodeCamp/devdocs/pull/2734",
+    "language": "Ruby"
+  }
+]

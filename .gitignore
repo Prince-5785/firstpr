@@ -1,0 +1,15 @@
+node_modules
+.next
+coverage
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+data/raw
+data/raw-eval
+.firstpr
+.DS_Store
+
+# Local AI assistant instructions
+CLAUDE.md
+AGENTS.md

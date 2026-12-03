@@ -1,0 +1,216 @@
+{
+  "generatedAt": "2026-12-02T16:47:09.722Z",
+  "window": {
+    "from": "2026-03-01",
+    "to": "2026-08-31",
+    "perRepo": 3
+  },
+  "totals": {
+    "issues": 1000,
+    "repos": 930,
+    "merged": 468,
+    "mergeRate": 0.468
+  },
+  "test": {
+    "defaultWeights": {
+      "issues": 293,
+      "repos": 269,
+      "mergeRate": 0.43686006825938567,
+      "bands": [
+        {
+          "label": "0–80",
+          "min": 0,
+          "max": 80,
+          "issues": 125,
+          "merged": 23,
+          "rate": 0.184
+        },
+        {
+          "label": "80–92",
+          "min": 80,
+          "max": 92,
+          "issues": 90,
+          "merged": 56,
+          "rate": 0.6222222222222222
+        },
+        {
+          "label": "92–100",
+          "min": 92,
+          "max": 101,
+          "issues": 78,
+          "merged": 49,
+          "rate": 0.6282051282051282
+        }
+      ],
+      "auc": 0.7274147727272727
+    },
+    "tunedWeights": {
+      "issues": 293,
+      "repos": 269,
+      "mergeRate": 0.43686006825938567,
+      "bands": [
+        {
+          "label": "0–80",
+          "min": 0,
+          "max": 80,
+          "issues": 101,
+          "merged": 16,
+          "rate": 0.15841584158415842
+        },
+        {
+          "label": "80–92",
+          "min": 80,
+          "max": 92,
+          "issues": 83,
+          "merged": 36,
+          "rate": 0.43373493975903615
+        },
+        {
+          "label": "92–100",
+          "min": 92,
+          "max": 101,
+          "issues": 109,
+          "merged": 76,
+          "rate": 0.6972477064220184
+        }
+      ],
+      "auc": 0.7718276515151515
+    },
+    "starsAuc": 0.7093986742424242,
+    "appWeights": {
+      "issues": 293,
+      "repos": 269,
+      "mergeRate": 0.43686006825938567,
+      "bands": [
+        {
+          "label": "0–80",
+          "min": 0,
+          "max": 80,
+          "issues": 101,
+          "merged": 16,
+          "rate": 0.15841584158415842
+        },
+        {
+          "label": "80–92",
+          "min": 80,
+          "max": 92,
+          "issues": 84,
+          "merged": 37,
+          "rate": 0.44047619047619047
+        },
+        {
+          "label": "92–100",
+          "min": 92,
+          "max": 101,
+          "issues": 108,
+          "merged": 75,
+          "rate": 0.6944444444444444
+        }
+      ],
+      "auc": 0.7695549242424242
+    },
+    "signalAuc": {
+      "newcomerMergeRate": 0.7163589015151515,
+      "responseTime": 0.6752840909090909,
+      "repoActivity": 0.5321969696969697,
+      "issueFreshness": 0.5,
+      "communityFiles": 0.661529356060606,
+      "noRecentClaim": 0.42611268939393937
+    }
+  },
+  "train": {
+    "defaultAuc": 0.7205321365603462,
+    "tunedAuc": 0.7627183843564673,
+    "issues": 707,
+    "repos": 661
+  },
+  "defaultWeights": {
+    "newcomerMergeRate": 35,
+    "responseTime": 25,
+    "repoActivity": 15,
+    "issueFreshness": 10,
+    "communityFiles": 5,
+    "noRecentClaim": 10
+  },
+  "tunedWeights": {
+    "newcomerMergeRate": 24,
+    "responseTime": 25.5,
+    "repoActivity": 5.7,
+    "issueFreshness": 35.2,
+    "communityFiles": 9.6,
+    "noRecentClaim": 0
+  },
+  "experiments": {
+    "claimByFirstTimer": {
+      "claims": 42,
+      "firstTimerClaims": 23,
+      "signalAucBefore": 0.42611268939393937,
+      "signalAucAfter": 0.46564867424242423,
+      "scoreAucBefore": 0.7718276515151515,
+      "scoreAucAfter": 0.7718276515151515
+    },
+    "logStars": {
+      "weight": 10,
+      "aucBefore": 0.7718276515151515,
+      "aucAfter": 0.774715909090909
+    },
+    "percentileBands": {
+      "cuts": [
+        80,
+        92
+      ],
+      "before": [
+        {
+          "label": "0–40",
+          "min": 0,
+          "max": 40,
+          "issues": 0,
+          "merged": 0,
+          "rate": null
+        },
+        {
+          "label": "40–70",
+          "min": 40,
+          "max": 70,
+          "issues": 52,
+          "merged": 6,
+          "rate": 0.11538461538461539
+        },
+        {
+          "label": "70–100",
+          "min": 70,
+          "max": 101,
+          "issues": 241,
+          "merged": 122,
+          "rate": 0.5062240663900415
+        }
+      ],
+      "after": [
+        {
+          "label": "0–80",
+          "min": 0,
+          "max": 80,
+          "issues": 101,
+          "merged": 16,
+          "rate": 0.15841584158415842
+        },
+        {
+          "label": "80–92",
+          "min": 80,
+          "max": 92,
+          "issues": 83,
+          "merged": 36,
+          "rate": 0.43373493975903615
+        },
+        {
+          "label": "92–100",
+          "min": 92,
+          "max": 101,
+          "issues": 109,
+          "merged": 76,
+          "rate": 0.6972477064220184
+        }
+      ]
+    }
+  }
+}
