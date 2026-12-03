@@ -176,7 +176,7 @@ export default async function Home() {
             </p>
             <Link
               href="/guide#ai"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-ink hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-medium link-quiet text-brand-ink"
             >
               How we think about AI help <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
@@ -238,7 +238,7 @@ export default async function Home() {
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-body">{p.body}</p>
                 <Link
                   href="/how-it-works"
-                  className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline"
+                  className="mt-5 inline-flex items-center gap-1 text-sm font-medium link-quiet text-brand-ink"
                 >
                   See the method <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>

@@ -93,7 +93,7 @@ export function Dashboard({ publicProfile, login }: { publicProfile: boolean; lo
           className="rounded-card border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200"
         >
           You claimed{" "}
-          <a className="font-medium underline" href={s.issueUrl} target="_blank" rel="noreferrer">
+          <a className="link-quiet font-medium" href={s.issueUrl} target="_blank" rel="noreferrer">
             {s.title}
           </a>{" "}
           {s.claimedAt ? timeAgo(s.claimedAt) : ""} and there is no PR yet. Post a short update on the issue,
@@ -138,7 +138,7 @@ export function Dashboard({ publicProfile, login }: { publicProfile: boolean; lo
           my merged PRs at <code>/u/{login}</code>
         </label>
         {isPublic && (
-          <Link className="text-sm text-brand-ink underline" href={`/u/${login}`}>
+          <Link className="text-sm link" href={`/u/${login}`}>
             View my public page
           </Link>
         )}
@@ -152,7 +152,7 @@ export function SavedEmpty() {
     <div className="card flex flex-col items-center gap-2 py-10 text-center text-sm text-muted">
       <Bookmark aria-hidden className="size-6 text-brand" />
       <p>Nothing saved yet.</p>
-      <Link href="/issues" className="font-medium text-brand-ink underline">
+      <Link href="/issues" className="font-medium link">
         Find an issue
       </Link>
     </div>
@@ -175,17 +175,12 @@ export function SavedRow({
           {s.repo}
           <span className={`badge font-sans ${STATUS_TONE[s.status] ?? ""}`}>{STATUS_LABEL[s.status]}</span>
         </p>
-        <a
-          href={s.issueUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-1 block font-medium text-ink hover:text-brand-ink hover:underline"
-        >
+        <a href={s.issueUrl} target="_blank" rel="noreferrer" className="mt-1 block link-quiet font-medium">
           {s.title}
         </a>
         {s.prUrl && (
           <p className="text-xs">
-            <a href={s.prUrl} className="text-brand-ink underline" target="_blank" rel="noreferrer">
+            <a href={s.prUrl} className="link" target="_blank" rel="noreferrer">
               Your PR
             </a>
           </p>
@@ -236,12 +231,7 @@ export function PrGroupCard({ group, label, prs }: { group: PrGroup; label: stri
       <ul className="space-y-3 text-sm">
         {prs.map((pr: PrSummary) => (
           <li key={pr.url}>
-            <a
-              href={pr.url}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-ink hover:text-brand-ink hover:underline"
-            >
+            <a href={pr.url} target="_blank" rel="noreferrer" className="link-quiet font-medium">
               {pr.title}
             </a>
             <span className="text-muted tabular-nums">
@@ -251,17 +241,12 @@ export function PrGroupCard({ group, label, prs }: { group: PrGroup; label: stri
             {group === "changes_requested" && (
               <p className="text-xs">
                 {pr.reviewUrl && (
-                  <a
-                    className="text-brand-ink underline"
-                    href={pr.reviewUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a className="link" href={pr.reviewUrl} target="_blank" rel="noreferrer">
                     Read the review
                   </a>
                 )}{" "}
                 ·{" "}
-                <Link className="text-brand-ink underline" href="/guide#review">
+                <Link className="link" href="/guide#review">
                   How to respond to review comments
                 </Link>
               </p>

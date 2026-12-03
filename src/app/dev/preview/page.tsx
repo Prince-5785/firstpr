@@ -118,7 +118,9 @@ export default function PreviewPage() {
       <Block title="ScoreBreakdown">
         <div className="card flex flex-wrap items-start gap-6">
           {fx.issues.map((c, i) => (
-            <ScoreBreakdown key={c.url} score={c.score} parts={c.scoreParts} defaultOpen={i === 0} />
+            <div key={c.url} className="w-full space-y-2 sm:w-96">
+              <ScoreBreakdown score={c.score} parts={c.scoreParts} defaultOpen={i === 0} />
+            </div>
           ))}
         </div>
       </Block>

@@ -1,5 +1,7 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
+
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { KNOWN_LANGUAGES } from "@/domain/skills";
@@ -128,8 +130,9 @@ export function OnboardingFields({
         </select>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-          {error}
+        <p role="alert" className="flex items-start gap-1.5 text-sm text-red-700 dark:text-red-300">
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       )}
       <button className="btn-primary" onClick={onSave} disabled={saving || languages.length === 0}>

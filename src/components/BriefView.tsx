@@ -174,7 +174,7 @@ export function BriefingArticle({
             {b.likely_files.map((f) => (
               <li key={f.path}>
                 <a
-                  className="font-mono text-sm break-all text-brand-ink hover:underline"
+                  className="link-quiet font-mono text-sm break-all text-brand-ink"
                   href={`https://github.com/${b.issue.repo}/blob/HEAD/${f.path}`}
                   target="_blank"
                   rel="noreferrer"
@@ -218,7 +218,7 @@ export function BriefingArticle({
           <ul className="list-disc space-y-1 pl-5 text-sm">
             {b.similar_prs.map((p) => (
               <li key={p.url}>
-                <a href={p.url} target="_blank" rel="noreferrer" className="text-brand-ink hover:underline">
+                <a href={p.url} target="_blank" rel="noreferrer" className="link-quiet text-brand-ink">
                   {p.title}
                 </a>{" "}
                 <span className="font-mono text-xs text-muted">touched {p.file}</span>
@@ -250,7 +250,7 @@ export function BriefingArticle({
           {b.rules.aiPolicy && <li>AI policy: {b.rules.aiPolicy}</li>}
         </ul>
         <p className="mt-2 text-xs">
-          <Link href="/guide#claim" className="text-brand-ink underline">
+          <Link href="/guide#claim" className="link">
             How to claim an issue politely
           </Link>
         </p>
@@ -265,7 +265,7 @@ export function BriefingArticle({
           ))}
         </ol>
         <p className="mt-2 text-xs">
-          <Link href="/guide#workflow" className="text-brand-ink underline">
+          <Link href="/guide#workflow" className="link">
             Fork → branch → commit → PR, step by step
           </Link>
         </p>
@@ -314,7 +314,7 @@ export function BriefingArticle({
             href={b.deepwiki_url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-brand-ink underline"
+            className="inline-flex items-center gap-1 link"
           >
             DeepWiki page for {b.issue.repo} <ArrowUpRight className="size-4" aria-hidden="true" />
           </a>

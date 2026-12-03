@@ -221,8 +221,14 @@
   .prose-sm li {
     @apply leading-relaxed;
   }
+  /* Inline text links: brand colour, light underline that darkens on hover. */
+  .link,
   .prose-sm a {
-    @apply text-brand-ink underline decoration-brand/30 underline-offset-2 hover:decoration-brand;
+    @apply text-brand-ink underline decoration-brand/30 decoration-1 underline-offset-[3px] transition-[text-decoration-color,color] hover:decoration-brand;
+  }
+  /* Titles and arrow links: no underline at rest; brand colour and a light underline on hover. */
+  .link-quiet {
+    @apply text-ink decoration-brand/40 decoration-1 underline-offset-[3px] transition-colors hover:text-brand-ink hover:underline;
   }
   .prose-sm code {
     @apply rounded-md bg-surface-2 px-1 py-0.5 font-mono text-[0.85em] text-ink;

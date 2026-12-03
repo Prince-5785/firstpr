@@ -107,7 +107,7 @@ export function WatchlistView({
           {repos.map((r) => (
             <li key={r} className="flex items-center gap-2 rounded-control bg-surface-2 px-3 py-1.5 text-sm">
               <a
-                className="min-w-0 flex-1 truncate font-medium text-ink hover:text-brand-ink hover:underline"
+                className="min-w-0 flex-1 truncate link-quiet font-medium"
                 href={`https://github.com/${r}`}
                 target="_blank"
                 rel="noreferrer"

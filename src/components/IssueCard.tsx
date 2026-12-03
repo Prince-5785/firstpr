@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Check, Flame, Star } from "lucide-react";
+import { ArrowUpRight, Check, CircleAlert, Flame, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { TAKEN_LABELS, timeAgo } from "@/lib/format";
@@ -67,8 +67,8 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
           {taken}
         </p>
       )}
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="min-w-0 sm:col-start-1 sm:row-start-1">
           <p className="kicker kicker-dot flex-wrap normal-case tracking-wide">
             <span className="break-all">{card.repo}</span>
             {card.stars !== null && (
@@ -80,7 +80,12 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
           </p>
           <h2 className="mt-1.5 text-lg leading-snug font-semibold text-balance text-ink">{card.title}</h2>
         </div>
-        <ScoreBreakdown score={card.score} parts={card.scoreParts} />
+        <ScoreBreakdown
+          score={card.score}
+          parts={card.scoreParts}
+          toggleClassName="sm:col-start-2 sm:row-start-1"
+          panelClassName="sm:col-span-2"
+        />
       </div>
 
       <div className="flex flex-wrap gap-1.5">
@@ -136,8 +141,9 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
       </p>
 
       {error && (
-        <p role="alert" className="text-xs text-red-700 dark:text-red-300">
-          {error}
+        <p role="alert" className="flex items-start gap-1.5 text-xs text-red-700 dark:text-red-300">
+          <CircleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       )}
       <div className="flex flex-wrap gap-2">
