@@ -49,9 +49,18 @@ export function OnboardingForm() {
     }
   }
 
-  if (state === "loading") return <p aria-live="polite">Reading your GitHub profile…</p>;
+  if (state === "loading")
+    return (
+      <div className="card space-y-4" aria-live="polite">
+        <p className="kicker">Reading your GitHub profile…</p>
+        <div className="skeleton h-10" />
+        <div className="skeleton h-10" />
+        <div className="skeleton h-10 w-1/2" />
+      </div>
+    );
   return (
-    <div className="card space-y-5">
+    <fieldset className="card space-y-5">
+      <legend className="sr-only">Your languages, interests and difficulty</legend>
       <ChipsInput
         label="Languages (top 5 from your repos)"
         values={languages}
@@ -65,13 +74,13 @@ export function OnboardingForm() {
         onChange={setTopics}
         placeholder="e.g. react, cli, ml"
       />
-      <div className="space-y-1">
-        <label htmlFor="difficulty" className="block text-sm font-medium">
+      <div className="space-y-1.5">
+        <label htmlFor="difficulty" className="block text-sm font-medium text-ink">
           Preferred difficulty
         </label>
         <select
           id="difficulty"
-          className="input"
+          className="input w-full sm:w-48"
           value={difficulty}
           onChange={(e) => setDifficulty(e.target.value)}
         >
@@ -82,14 +91,14 @@ export function OnboardingForm() {
         </select>
       </div>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
       <button className="btn-primary" onClick={save} disabled={state === "saving" || languages.length === 0}>
         {state === "saving" ? "Saving…" : "Show me issues"}
       </button>
-      {languages.length === 0 && <p className="text-sm text-zinc-500">Add at least one language.</p>}
-    </div>
+      {languages.length === 0 && <p className="text-sm text-muted">Add at least one language.</p>}
+    </fieldset>
   );
 }

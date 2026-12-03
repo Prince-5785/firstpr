@@ -15,24 +15,28 @@ const toc = [
 export default function GuidePage() {
   return (
     <article className="prose-sm mx-auto max-w-3xl">
-      <h1 className="text-3xl font-bold">Your first pull request</h1>
-      <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+      <p className="kicker kicker-dot">Guide</p>
+      <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance text-ink">
+        Your first pull request
+      </h1>
+      <p className="mt-2 text-muted">
         Everyone was new once. Maintainers are glad to get careful, small contributions. This guide covers the
         mechanics and the etiquette.
       </p>
       <nav aria-label="Sections" className="card mt-6">
+        <p className="kicker mb-2">In this guide</p>
         <ol className="list-decimal pl-5">
           {toc.map(([id, label]) => (
             <li key={id}>
-              <a className="underline" href={`#${id}`}>
-                {label}
-              </a>
+              <a href={`#${id}`}>{label}</a>
             </li>
           ))}
         </ol>
       </nav>
 
-      <h2 id="workflow">1. Fork → branch → commit → PR</h2>
+      <h2 id="workflow" className="scroll-mt-20 text-balance text-ink">
+        1. Fork → branch → commit → PR
+      </h2>
       <p>Fork the repository on GitHub (the Fork button), then:</p>
       <pre>{`git clone https://github.com/YOUR-NAME/REPO.git
 cd REPO
@@ -54,7 +58,9 @@ git push --force-with-lease`}</pre>
         <code>git commit -s</code>).
       </p>
 
-      <h2 id="claim">2. Claim an issue politely</h2>
+      <h2 id="claim" className="scroll-mt-20 text-balance text-ink">
+        2. Claim an issue politely
+      </h2>
       <ul className="list-disc pl-5">
         <li>
           Read CONTRIBUTING.md first. Many projects want you to be{" "}
@@ -71,7 +77,9 @@ git push --force-with-lease`}</pre>
         <li>If you stop working on it, say so on the issue so someone else can take it.</li>
       </ul>
 
-      <h2 id="description">3. Write the PR description</h2>
+      <h2 id="description" className="scroll-mt-20 text-balance text-ink">
+        3. Write the PR description
+      </h2>
       <p>Link the issue with a closing keyword so it closes automatically when merged:</p>
       <pre>{`Fixes #123
 
@@ -92,7 +100,14 @@ Anything the reviewer should look at closely.`}</pre>
         be.
       </p>
 
-      <h2 id="review">4. Respond to review comments</h2>
+      <p className="card my-6 text-sm">
+        <span className="kicker mb-1 block">Tip</span>
+        Small PRs get reviewed first. Aim for one issue, one change, and tests that show it works.
+      </p>
+
+      <h2 id="review" className="scroll-mt-20 text-balance text-ink">
+        4. Respond to review comments
+      </h2>
       <ul className="list-disc pl-5">
         <li>Reply within a day or two, even if only to say you&apos;ll look at it this weekend.</li>
         <li>Push new commits to the same branch; don&apos;t open a new PR.</li>
@@ -106,7 +121,9 @@ Anything the reviewer should look at closely.`}</pre>
         <li>Re-request review on GitHub when you&apos;ve addressed everything.</li>
       </ul>
 
-      <h2 id="silence">5. If nobody replies in 2 weeks</h2>
+      <h2 id="silence" className="scroll-mt-20 text-balance text-ink">
+        5. If nobody replies in 2 weeks
+      </h2>
       <ul className="list-disc pl-5">
         <li>Post one friendly ping on the PR: &ldquo;Hi! Is there anything I should change here?&rdquo;</li>
         <li>Check if the project has a Discord, forum or office hours, and ask there once.</li>
@@ -117,7 +134,9 @@ Anything the reviewer should look at closely.`}</pre>
         </li>
       </ul>
 
-      <h2 id="ai">6. Using AI responsibly</h2>
+      <h2 id="ai" className="scroll-mt-20 text-balance text-ink">
+        6. Using AI responsibly
+      </h2>
       <ul className="list-disc pl-5">
         <li>
           Read the project&apos;s AI policy. Some ban AI-generated code; some require you to disclose it.

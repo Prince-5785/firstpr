@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "./api";
 
@@ -49,12 +50,21 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
   return (
     <div className="space-y-6">
       <section className="card space-y-3">
-        <h2 className="font-semibold">Followed repos ({repos.length}/10)</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="kicker">Followed repos</h2>
+          <span className="font-mono text-xs text-muted tabular-nums">{repos.length}/10</span>
+        </div>
+        {repos.length === 0 && (
+          <div className="rounded-control border border-dashed border-line-strong p-4 text-sm text-muted">
+            <Eye aria-hidden className="mb-2 size-5 text-brand" />
+            You aren&apos;t following any repos yet. Add one below as owner/repo.
+          </div>
+        )}
         <ul className="space-y-1">
           {repos.map((r) => (
-            <li key={r} className="flex items-center gap-2 text-sm">
+            <li key={r} className="flex items-center gap-2 rounded-control bg-surface-2 px-3 py-1.5 text-sm">
               <a
-                className="flex-1 hover:underline"
+                className="min-w-0 flex-1 truncate font-medium text-ink hover:text-brand-ink hover:underline"
                 href={`https://github.com/${r}`}
                 target="_blank"
                 rel="noreferrer"
@@ -90,8 +100,8 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
         </form>
       </section>
       <section className="card space-y-3">
-        <h2 className="font-semibold">Weekly email digest</h2>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <h2 className="kicker">Weekly email digest</h2>
+        <p className="text-sm text-muted">
           New beginner issues from these repos that pass FirstPR&apos;s filters, once a week. One-click
           unsubscribe in every email.
         </p>
@@ -99,7 +109,7 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
           <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} /> Send me the
           weekly digest
         </label>
-        <label htmlFor="email" className="block text-sm font-medium">
+        <label htmlFor="email" className="block text-sm font-medium text-ink">
           Email
         </label>
         <input
@@ -115,7 +125,7 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
         </button>
       </section>
       {msg && (
-        <p role="status" className="text-sm">
+        <p role="status" className="text-sm text-body">
           {msg}
         </p>
       )}

@@ -24,26 +24,50 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     });
   if (!profile) notFound();
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <header className="flex items-center gap-4">
-        {profile.avatarUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={profile.avatarUrl} alt="" width={64} height={64} className="rounded-full" />
-        )}
-        <div>
-          <h1 className="text-2xl font-bold">@{profile.login}</h1>
-          <p className="text-zinc-600 dark:text-zinc-400">
-            {profile.mergedCount} merged pull requests in {profile.repos.length} repositories
-          </p>
+    <div className="mx-auto max-w-2xl space-y-8">
+      <header>
+        <p className="kicker kicker-dot">Public profile</p>
+        <div className="mt-3 flex items-center gap-4">
+          {profile.avatarUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.avatarUrl}
+              alt=""
+              width={64}
+              height={64}
+              className="rounded-full border border-line"
+            />
+          )}
+          <h1 className="min-w-0 text-3xl font-bold tracking-tight text-balance break-words text-ink">
+            @{profile.login}
+          </h1>
         </div>
+        <p className="sr-only">
+          {profile.mergedCount} merged pull requests in {profile.repos.length} repositories
+        </p>
       </header>
-      <ul className="space-y-2">
+      <dl className="grid grid-cols-2 gap-3" aria-hidden>
+        <div className="card">
+          <dt className="kicker">Merged PRs</dt>
+          <dd className="mt-2 text-3xl font-bold text-ink tabular-nums">{profile.mergedCount}</dd>
+        </div>
+        <div className="card">
+          <dt className="kicker">Repositories</dt>
+          <dd className="mt-2 text-3xl font-bold text-ink tabular-nums">{profile.repos.length}</dd>
+        </div>
+      </dl>
+      <ul className="space-y-3">
         {profile.prs.map((p) => (
-          <li key={p.url} className="card">
-            <a href={p.url} className="font-medium hover:underline" target="_blank" rel="noreferrer">
+          <li key={p.url} className="card card-hover">
+            <a
+              href={p.url}
+              className="font-medium text-ink hover:text-brand-ink hover:underline"
+              target="_blank"
+              rel="noreferrer"
+            >
               {p.title}
             </a>
-            <p className="text-xs text-zinc-500">
+            <p className="mt-1 font-mono text-xs text-muted tabular-nums">
               {p.repo}
               {p.mergedAt ? ` · merged ${p.mergedAt.slice(0, 10)}` : ""}
             </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, SearchX } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { mapLimit } from "@/lib/async";
 import { HIDDEN_LABELS } from "@/lib/format";
@@ -73,14 +74,14 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
 
   return (
     <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
-      <aside className="space-y-4" aria-label="Filters">
-        <div role="tablist" className="flex gap-1 rounded-lg bg-zinc-200 p-1 dark:bg-zinc-800">
+      <aside className="card h-fit space-y-4 lg:sticky lg:top-4" aria-label="Filters">
+        <div role="tablist" className="flex gap-1 rounded-control bg-surface-2 p-1">
           {(["for-you", "all"] as const).map((t) => (
             <button
               key={t}
               role="tab"
               aria-selected={filters.tab === t}
-              className={`flex-1 rounded-md px-2 py-1 text-sm ${filters.tab === t ? "bg-white shadow dark:bg-zinc-900" : ""}`}
+              className={`flex-1 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${filters.tab === t ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink"}`}
               onClick={() => set("tab", t)}
             >
               {t === "for-you" ? "For You" : "All"}
@@ -122,7 +123,7 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
           ]}
         />
         <fieldset className="space-y-1">
-          <legend className="text-sm font-medium">Repo stars</legend>
+          <legend className="mb-1 text-sm font-medium text-ink">Repo stars</legend>
           <div className="flex gap-2">
             <input
               aria-label="Minimum stars"
@@ -151,9 +152,10 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
             ["all", "+ help wanted"],
           ]}
         />
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm text-body">
           <input
             type="checkbox"
+            className="size-4 accent-brand"
             checked={filters.hideCrowded}
             onChange={(e) => set("hideCrowded", e.target.checked)}
           />{" "}
@@ -163,13 +165,24 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
 
       <section aria-live="polite" aria-busy={loading} className="space-y-4">
         {error && (
-          <p role="alert" className="card text-red-700">
-            {error}
-          </p>
+          <div role="alert" className="card flex items-start gap-3">
+            <AlertCircle
+              className="mt-0.5 size-5 shrink-0 text-red-700 dark:text-red-300"
+              aria-hidden="true"
+            />
+            <div className="space-y-2">
+              <p className="font-medium text-ink">Could not load issues</p>
+              <p className="text-sm text-muted">{error}</p>
+              <button className="btn-ghost" onClick={() => set("tab", filters.tab)}>
+                Try again
+              </button>
+            </div>
+          </div>
         )}
         {result && (
-          <p className="text-sm text-zinc-500">
-            {result.issues.length} issues in {result.languages.join(", ") || "no languages"}.
+          <p className="font-mono text-xs text-muted">
+            <span className="tabular-nums">{result.issues.length}</span> issues in{" "}
+            {result.languages.join(", ") || "no languages"}.
             {hiddenTotal > 0 &&
               ` Hidden: ${Object.entries(result.hidden)
                 .map(([k, n]) => `${n} ${HIDDEN_LABELS[k] ?? k}`)
@@ -177,9 +190,33 @@ export function Finder({ languages, topics }: { languages: string[]; topics: str
             {result.topicFallback && " None matched your starred topics, so this shows all issues."}
           </p>
         )}
-        {loading && !result && <p>Searching GitHub and checking each issue…</p>}
+        {loading && !result && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted">Searching GitHub and checking each issue…</p>
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="card space-y-3" aria-hidden="true">
+                <div className="skeleton h-3 w-40" />
+                <div className="skeleton h-5 w-3/4" />
+                <div className="flex gap-2">
+                  <div className="skeleton h-5 w-16 rounded-full" />
+                  <div className="skeleton h-5 w-20 rounded-full" />
+                </div>
+                <div className="skeleton h-9 w-32" />
+              </div>
+            ))}
+          </div>
+        )}
         {result?.issues.length === 0 && !loading && (
-          <p className="card">No issues match. Try the All tab, another language, or fewer filters.</p>
+          <div className="card flex items-start gap-3">
+            <SearchX className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden="true" />
+            <div className="space-y-2">
+              <p className="font-medium text-ink">No issues match</p>
+              <p className="text-sm text-muted">Try the All tab, another language, or fewer filters.</p>
+              <button className="btn-ghost" onClick={() => set("tab", "all")}>
+                Show all issues
+              </button>
+            </div>
+          </div>
         )}
         {result?.issues.map((card) => (
           <IssueCard key={card.url} card={card} onTaken={remove} />
@@ -203,7 +240,7 @@ function Select({
   const id = `f-${label.replace(/\W/g, "")}`;
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block text-sm font-medium">
+      <label htmlFor={id} className="block text-sm font-medium text-ink">
         {label}
       </label>
       <select id={id} className="input w-full" value={value} onChange={(e) => onChange(e.target.value)}>

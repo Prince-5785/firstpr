@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, ArrowUpRight, Check, Copy, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -72,14 +73,31 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
       </form>
 
       {error && (
-        <p role="alert" className="card text-red-700">
-          {error}
-        </p>
+        <div role="alert" className="card flex items-start gap-3">
+          <AlertCircle className="mt-0.5 size-5 shrink-0 text-red-700 dark:text-red-300" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-medium text-ink">Could not build the briefing</p>
+            <p className="text-sm text-muted">{error}</p>
+            <button className="btn-ghost mt-2" onClick={() => run(url)} disabled={!url}>
+              Try again
+            </button>
+          </div>
+        </div>
       )}
       {loading && (
-        <p aria-live="polite">
-          Fetching the issue, the file tree and the most relevant files. This takes up to 20 seconds.
-        </p>
+        <div aria-live="polite" className="space-y-4">
+          <p className="text-sm text-muted">
+            Fetching the issue, the file tree and the most relevant files. This takes up to 20 seconds.
+          </p>
+          <div className="skeleton h-8 w-3/4" />
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="card space-y-3" aria-hidden="true">
+              <div className="skeleton h-3 w-28" />
+              <div className="skeleton h-4 w-full" />
+              <div className="skeleton h-4 w-5/6" />
+            </div>
+          ))}
+        </div>
       )}
 
       {data && b && (
@@ -87,45 +105,50 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
           {data.status && !data.status.available && (
             <p
               role="status"
-              className="rounded-lg bg-red-50 p-3 font-medium text-red-700 dark:bg-red-950 dark:text-red-300"
+              className="rounded-control bg-red-50 p-3 font-medium text-red-700 dark:bg-red-950 dark:text-red-300"
             >
               {TAKEN_LABELS[data.status.reason ?? ""] ?? "This issue is no longer free"}. Consider another
               issue.
             </p>
           )}
-          <header className="space-y-1">
-            <p className="text-sm text-zinc-500">
-              {b.issue.repo} #{b.issue.number}
+          <header className="space-y-2">
+            <p className="kicker kicker-dot normal-case tracking-wide">
+              {b.issue.repo} <span className="tabular-nums">#{b.issue.number}</span>
             </p>
-            <h1 className="text-2xl font-bold">
-              <a href={b.issue.url} target="_blank" rel="noreferrer" className="hover:underline">
+            <h2 className="text-2xl font-bold text-balance text-ink">
+              <a
+                href={b.issue.url}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-brand-ink"
+              >
                 {b.issue.title}
               </a>
-            </h1>
-            <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            </h2>
+            <p className="rounded-control bg-amber-100 p-2 font-mono text-[0.7rem] text-amber-900 dark:bg-amber-950 dark:text-amber-200">
               AI-generated, verify before acting. Model {b.model} · {data.cached ? "cached" : "fresh"} ·
               generated {timeAgo(b.generated_at)} · {data.remainingToday} briefings left today
             </p>
           </header>
 
-          <Section title="What is being asked">
+          <Section title="Summary">
             <p className="whitespace-pre-line">{b.summary}</p>
           </Section>
 
-          <Section title="Files to look at">
+          <Section title="Files to read">
             {b.files_confident ? (
-              <ul className="space-y-2">
+              <ul className="space-y-3">
                 {b.likely_files.map((f) => (
                   <li key={f.path}>
                     <a
-                      className="font-mono text-sm text-emerald-700 hover:underline dark:text-emerald-400"
+                      className="font-mono text-sm break-all text-brand-ink hover:underline"
                       href={`https://github.com/${b.issue.repo}/blob/HEAD/${f.path}`}
                       target="_blank"
                       rel="noreferrer"
                     >
                       {f.path}
                     </a>
-                    <p className="text-sm text-zinc-600 dark:text-zinc-400">{f.why}</p>
+                    <p className="text-sm text-muted">{f.why}</p>
                   </li>
                 ))}
               </ul>
@@ -135,28 +158,30 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
                 repo for the names in the issue.
               </p>
             )}
-            <div className="mt-3 flex items-center gap-2 text-sm">
-              <span>Were these the right files?</span>
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
+              <span className="text-muted">Were these the right files?</span>
               <button
+                aria-label="Yes, right files"
                 aria-pressed={feedback === true}
                 className="btn-ghost"
                 onClick={() => sendFeedback(true)}
               >
-                👍
+                <ThumbsUp className="size-4" aria-hidden="true" />
               </button>
               <button
+                aria-label="No, wrong files"
                 aria-pressed={feedback === false}
                 className="btn-ghost"
                 onClick={() => sendFeedback(false)}
               >
-                👎
+                <ThumbsDown className="size-4" aria-hidden="true" />
               </button>
-              {feedback !== null && <span className="text-zinc-500">Thanks!</span>}
+              {feedback !== null && <span className="text-muted">Thanks!</span>}
             </div>
           </Section>
 
           {b.similar_prs.length > 0 && (
-            <Section title="Similar merged PRs (real examples of accepted changes)">
+            <Section title="Similar merged PRs">
               <ul className="list-disc space-y-1 pl-5 text-sm">
                 {b.similar_prs.map((p) => (
                   <li key={p.url}>
@@ -164,49 +189,55 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
                       href={p.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-emerald-700 hover:underline"
+                      className="text-brand-ink hover:underline"
                     >
                       {p.title}
                     </a>{" "}
-                    <span className="text-zinc-500">touched {p.file}</span>
+                    <span className="font-mono text-xs text-muted">touched {p.file}</span>
                   </li>
                 ))}
               </ul>
             </Section>
           )}
 
-          <Section title="Contribution rules">
+          <Section title="Rules">
             <ul className="space-y-1 text-sm">
-              <li>
+              <li className="flex items-start gap-2">
+                {b.rules.assignmentRequired && (
+                  <TriangleAlert
+                    className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
+                    aria-hidden="true"
+                  />
+                )}
                 {b.rules.assignmentRequired
-                  ? "⚠️ Get assigned before opening a PR."
+                  ? "Get assigned before opening a PR."
                   : "No explicit assignment rule found. Commenting first is still polite."}
               </li>
               {b.rules.testCommand && (
                 <li>
-                  Test command: <code>{b.rules.testCommand}</code>
+                  Test command: <code className="font-mono text-xs">{b.rules.testCommand}</code>
                 </li>
               )}
               {b.rules.commitFormat && <li>Commits: {b.rules.commitFormat}</li>}
               {b.rules.aiPolicy && <li>AI policy: {b.rules.aiPolicy}</li>}
             </ul>
             <p className="mt-2 text-xs">
-              <Link href="/guide#claim" className="underline">
+              <Link href="/guide#claim" className="text-brand-ink underline">
                 How to claim an issue politely
               </Link>
             </p>
           </Section>
 
-          <Section title="Set up the project">
+          <Section title="Setup">
             <ol className="list-decimal space-y-1 pl-5 text-sm">
               {b.setup_steps.map((s) => (
                 <li key={s}>
-                  <code>{s}</code>
+                  <code className="font-mono text-xs break-all">{s}</code>
                 </li>
               ))}
             </ol>
             <p className="mt-2 text-xs">
-              <Link href="/guide#workflow" className="underline">
+              <Link href="/guide#workflow" className="text-brand-ink underline">
                 Fork → branch → commit → PR, step by step
               </Link>
             </p>
@@ -218,13 +249,13 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
                 <li key={s}>{s}</li>
               ))}
             </ol>
-            <p className="mt-2 text-xs text-zinc-500">
+            <p className="mt-2 text-xs text-muted">
               FirstPR explains; you write the code. Understand every line you submit.
             </p>
           </Section>
 
           {b.questions_to_ask_maintainer.length > 0 && (
-            <Section title="Questions worth asking">
+            <Section title="Questions for the maintainer">
               <ul className="list-disc space-y-1 pl-5 text-sm">
                 {b.questions_to_ask_maintainer.map((q) => (
                   <li key={q}>{q}</li>
@@ -233,8 +264,9 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
             </Section>
           )}
 
-          <Section title="Draft claim comment (copy it, FirstPR never posts)">
-            <pre className="whitespace-pre-wrap rounded-lg bg-zinc-100 p-3 text-sm dark:bg-zinc-800">
+          <Section title="Draft claim comment">
+            <p className="mb-2 text-xs text-muted">Copy it. FirstPR never posts for you.</p>
+            <pre className="whitespace-pre-wrap rounded-control bg-surface-2 p-3 font-mono text-xs text-body">
               {b.claim_comment_draft}
             </pre>
             <button
@@ -244,20 +276,25 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
                 setCopied(true);
               }}
             >
-              {copied ? "Copied ✓" : "Copy"}
+              {copied ? (
+                <Check className="size-4" aria-hidden="true" />
+              ) : (
+                <Copy className="size-4" aria-hidden="true" />
+              )}
+              {copied ? "Copied" : "Copy"}
             </button>
           </Section>
 
           {b.deepwiki_url && (
-            <p className="text-sm">
+            <p className="text-sm text-body">
               For architecture-level reading:{" "}
               <a
                 href={b.deepwiki_url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-emerald-700 underline"
+                className="inline-flex items-center gap-1 text-brand-ink underline"
               >
-                DeepWiki page for {b.issue.repo}
+                DeepWiki page for {b.issue.repo} <ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
             </p>
           )}
@@ -270,8 +307,8 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="card">
-      <h2 className="mb-2 font-semibold">{title}</h2>
-      {children}
+      <h3 className="kicker kicker-dot mb-3">{title}</h3>
+      <div className="space-y-2 text-body">{children}</div>
     </section>
   );
 }

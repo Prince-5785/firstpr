@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUpRight, Check, Flame, Star } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { TAKEN_LABELS, timeAgo } from "@/lib/format";
@@ -9,9 +10,9 @@ import { api } from "./api";
 import { ScoreBreakdown } from "./ScoreBreakdown";
 
 const difficultyTone = {
-  easy: "bg-sky-100 text-sky-800",
-  medium: "bg-violet-100 text-violet-800",
-  hard: "bg-rose-100 text-rose-800",
+  easy: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+  medium: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+  hard: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
 };
 
 export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string) => void }) {
@@ -57,22 +58,27 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
   }
 
   return (
-    <article className={`card space-y-3 ${taken ? "opacity-60" : ""}`} aria-label={card.title}>
+    <article className={`card card-hover space-y-4 ${taken ? "opacity-60" : ""}`} aria-label={card.title}>
       {taken && (
         <p
           role="status"
-          className="rounded-lg bg-red-50 p-2 text-sm font-medium text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-control bg-red-50 p-2 text-sm font-medium text-red-700 dark:bg-red-950 dark:text-red-300"
         >
           {taken}
         </p>
       )}
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-zinc-500">
-            {card.repo}
-            {card.stars !== null && ` · ★ ${card.stars.toLocaleString()}`} · #{card.number}
+          <p className="kicker kicker-dot flex-wrap normal-case tracking-wide">
+            <span className="break-all">{card.repo}</span>
+            {card.stars !== null && (
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Star className="size-3" aria-hidden="true" /> {card.stars.toLocaleString()}
+              </span>
+            )}
+            <span className="tabular-nums">#{card.number}</span>
           </p>
-          <h2 className="font-semibold leading-snug">{card.title}</h2>
+          <h2 className="mt-1.5 text-lg leading-snug font-semibold text-balance text-ink">{card.title}</h2>
         </div>
         <ScoreBreakdown score={card.score} parts={card.scoreParts} />
       </div>
@@ -85,53 +91,52 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
           {card.difficulty.level}: {card.difficulty.reasons.slice(0, 2).join(", ")}
         </span>
         {card.labels.slice(0, 4).map((l) => (
-          <span key={l} className="badge bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+          <span key={l} className="badge bg-surface-2 text-body">
             {l}
           </span>
         ))}
         {card.competition.crowded && (
-          <span className="badge bg-orange-100 text-orange-800">
-            🔥 crowded: {card.competition.claimants} people asked
+          <span className="badge bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300">
+            <Flame className="size-3" aria-hidden="true" /> crowded: {card.competition.claimants} people asked
           </span>
         )}
         {!card.competition.crowded && card.competition.claimants === 1 && (
-          <span className="badge bg-amber-50 text-amber-800">1 person asked</span>
+          <span className="badge bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+            1 person asked
+          </span>
         )}
         {card.demoted && (
-          <span
-            className="badge bg-zinc-200 text-zinc-700"
-            title="3+ FirstPR users saved this issue this week"
-          >
+          <span className="badge bg-surface-2 text-body" title="3+ FirstPR users saved this issue this week">
             popular on FirstPR
           </span>
         )}
         {card.noLicense && (
           <span
-            className="badge bg-red-100 text-red-800"
+            className="badge bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
             title="Contributions to unlicensed repos are legally unclear"
           >
             No license
           </span>
         )}
-        {card.license && <span className="badge bg-zinc-100 text-zinc-600">{card.license}</span>}
+        {card.license && <span className="badge bg-surface-2 text-muted">{card.license}</span>}
         {card.assignmentRequired && (
-          <span className="badge bg-sky-50 text-sky-800">Get assigned before opening a PR</span>
+          <span className="badge bg-brand-weak text-brand-ink">Get assigned before opening a PR</span>
         )}
       </div>
 
       {card.aiPolicy && (
-        <p className="rounded-lg bg-violet-50 p-2 text-xs text-violet-900 dark:bg-violet-950 dark:text-violet-200">
+        <p className="rounded-control bg-brand-weak p-2 text-xs text-brand-ink">
           <strong>AI policy:</strong> {card.aiPolicy}
         </p>
       )}
 
-      <p className="text-xs text-zinc-500">
+      <p className="font-mono text-[0.7rem] text-muted">
         Opened {timeAgo(card.createdAt)} · last activity {timeAgo(card.lastActivityAt)} · {card.comments}{" "}
         comments · checked {timeAgo(checkedAt)}
       </p>
 
       {error && (
-        <p role="alert" className="text-xs text-red-600">
+        <p role="alert" className="text-xs text-red-700 dark:text-red-300">
           {error}
         </p>
       )}
@@ -140,10 +145,16 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
           Brief me
         </Link>
         <button className="btn-ghost" onClick={save} disabled={busy || saved || Boolean(taken)}>
-          {saved ? "Saved ✓" : "Save"}
+          {saved ? (
+            <>
+              <Check className="size-4" aria-hidden="true" /> Saved
+            </>
+          ) : (
+            "Save"
+          )}
         </button>
         <a className="btn-ghost" href={card.url} target="_blank" rel="noreferrer" onClick={recheck}>
-          Open on GitHub ↗
+          Open on GitHub <ArrowUpRight className="size-4" aria-hidden="true" />
         </a>
       </div>
     </article>

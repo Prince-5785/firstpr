@@ -1,49 +1,242 @@
+/*
+  FirstPR design system. Use these instead of raw hex or zinc/emerald utilities.
+
+  Theme colours (all switch for dark mode automatically; use as bg-*, text-*, border-*, ring-*, from-*…):
+    bg        page background (cool near-white / dark cool)   surface    card/panel background
+    surface-2 subtle inset/raised fill (rows, code, mocks)     ink        headings, strong text
+    body      default paragraph text                           muted      secondary text (AA on bg + surface)
+    faint     decorative only (shapes, rules) — NOT for text   line       hairline borders; line-strong = inputs
+    brand     #0d75ff blue: large text, fills, icons, bars     brand-ink  AA-safe blue for small text/links
+    brand-weak tinted blue fill (chips, selected rows)          cyan / cyan-ink accent (cyan-ink for small text)
+    teal      secondary accent: bars, dots, decorative          grid       the faint grid line colour
+  Fonts: font-sans = Lexend (default), font-mono = JetBrains Mono (kickers, labels, data, code only).
+  Shadows: shadow-card, shadow-card-hover, shadow-button.  Radii: rounded-control (.625rem), rounded-card (1.25rem).
+
+  Component classes:
+    .container-page  max-w-6xl centred content column with side padding
+    .full-bleed      break a section out of <main>'s padded column to the full viewport width
+                     (<main> keeps max-w-6xl + padding so existing pages are unchanged; the landing page
+                     wraps each band in .full-bleed and puts a .container-page inside it.
+                     body has overflow-x: clip so 100vw never causes a horizontal scrollbar.)
+    .card / .card-hover  bordered white card; .card-hover adds lift + shadow on hover (for clickable cards)
+    .btn .btn-primary .btn-ghost .btn-pill   buttons (pill = white hero CTA, uppercase blue, glow)
+    .badge  small rounded label (add bg-… and text-… for tone).input  text inputs/selects/textarea
+    .kicker (+ .kicker-dot)  mono uppercase letter-spaced label, optional leading dot
+    .mock   light bordered mock-UI card                         .skeleton  loading placeholder with shimmer
+    .grad-text  grey→teal gradient text, large headings only (≥3:1)
+    .section-blue  soft blue gradient band
+    .prose-sm   long-form article styles                        numbers: Tailwind `tabular-nums`
+  Focus: every interactive element gets a brand-blue focus-visible ring globally.
+*/
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-lexend), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-grid: var(--grid);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-weak: var(--brand-weak);
+  --color-cyan: var(--cyan);
+  --color-cyan-ink: var(--cyan-ink);
+  --color-teal: var(--teal);
+
+  --shadow-card: var(--shadow-card-v);
+  --shadow-card-hover: var(--shadow-card-hover-v);
+  --shadow-button: 0 6px 18px #2563eb38;
+
+  --radius-control: 0.625rem;
+  --radius-card: 1.25rem;
+}
 
 :root {
   color-scheme: light dark;
+  --bg: #f7fafa;
+  --surface: #ffffff;
+  --surface-2: #f0f5f4;
+  --ink: #0c1211;
+  --body: #394642; /* 9.4:1 on bg */
+  --muted: #55635e; /* 6.0:1 on bg */
+  --faint: #879490; /* 3.0:1, decorative only */
+  --line: rgb(15 38 31 / 0.09);
+  --line-strong: rgb(15 38 31 / 0.16);
+  --grid: rgb(15 38 31 / 0.04);
+  --brand: #0d75ff; /* 4.0:1 on bg: large text and fills only */
+  --brand-ink: #0a63d8; /* 5.3:1 on bg, 5.5:1 white-on-it */
+  --brand-weak: rgb(13 117 255 / 0.08);
+  --cyan: #008aa1;
+  --cyan-ink: #006b7c; /* 5.9:1 on bg, 5.3:1 on .section-blue */
+  --teal: #29bdad;
+  --shadow-card-v: 0 8px 24px #1018150a;
+  --shadow-card-hover-v: 0 18px 44px #10181517;
 }
 
-body {
-  @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c1211;
+    --surface: #121a18;
+    --surface-2: #18221f;
+    --ink: #eef4f2;
+    --body: #bbc7c3;
+    --muted: #94a39e; /* 6.7:1 on surface */
+    --faint: #5c6a66;
+    --line: rgb(238 244 242 / 0.08);
+    --line-strong: rgb(238 244 242 / 0.16);
+    --grid: rgb(238 244 242 / 0.035);
+    --brand: #60a5fa;
+    --brand-ink: #60a5fa; /* 7.0:1 on surface */
+    --brand-weak: rgb(96 165 250 / 0.12);
+    --cyan: #22d3ee;
+    --cyan-ink: #22d3ee;
+    --teal: #2dd4bf;
+    --shadow-card-v: 0 8px 24px #00000040;
+    --shadow-card-hover-v: 0 18px 44px #00000066;
+  }
 }
 
-.card {
-  @apply rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-body antialiased;
+    overflow-x: clip;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    text-wrap: balance;
+  }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex] {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+  ::selection {
+    @apply bg-brand/20;
+  }
 }
 
-.btn,
-.btn-primary,
-.btn-ghost {
-  @apply inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50;
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .full-bleed {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-surface p-5 shadow-card;
+  }
+  .card-hover {
+    @apply transition-[box-shadow,transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-card-hover motion-reduce:transition-none motion-reduce:hover:translate-y-0;
+  }
+
+  .btn,
+  .btn-primary,
+  .btn-ghost,
+  .btn-pill {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-control px-3.5 py-2 text-sm font-medium transition-[color,background-color,border-color,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand-ink text-white shadow-button hover:bg-[#0855bd] dark:bg-brand dark:text-[#0c1211] dark:hover:bg-[#93c5fd];
+  }
+  .btn-ghost {
+    @apply border border-line-strong bg-surface text-ink hover:border-brand/40 hover:bg-brand-weak;
+  }
+  .btn-pill {
+    @apply rounded-full border border-brand/25 bg-surface px-7 py-3 font-semibold tracking-[0.12em] text-brand-ink uppercase shadow-[0_0_0_4px_rgb(13_117_255/0.06),0_8px_28px_rgb(13_117_255/0.22)] hover:border-brand/50 hover:shadow-[0_0_0_6px_rgb(13_117_255/0.1),0_10px_34px_rgb(13_117_255/0.3)];
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-current/15 ring-inset;
+  }
+
+  .input {
+    @apply rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted transition-[border-color,box-shadow] focus-visible:border-brand focus-visible:ring-4 focus-visible:ring-brand/15 focus-visible:outline-none;
+  }
+
+  .kicker {
+    @apply inline-flex items-center gap-2 font-mono text-[0.7rem] font-medium tracking-[0.16em] text-muted uppercase;
+  }
+  .kicker-dot::before {
+    content: "";
+    @apply size-1.5 shrink-0 rounded-full bg-teal;
+  }
+
+  .mock {
+    @apply rounded-card border border-line bg-surface p-4 shadow-card;
+  }
+
+  .skeleton {
+    @apply relative overflow-hidden rounded-control bg-surface-2;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/60 to-transparent dark:via-white/5;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  .grad-text {
+    @apply bg-linear-to-r from-[#6b7a76] to-[#13897c] bg-clip-text text-transparent dark:from-[#9aa8a4] dark:to-teal;
+  }
+
+  .section-blue {
+    @apply bg-linear-to-b from-brand-weak via-[rgb(0_138_161/0.06)] to-transparent;
+  }
+
+  .prose-sm {
+    @apply text-body;
+  }
+  .prose-sm h2 {
+    @apply mt-10 mb-3 text-xl font-semibold tracking-tight;
+  }
+  .prose-sm p,
+  .prose-sm li {
+    @apply leading-relaxed;
+  }
+  .prose-sm a {
+    @apply text-brand-ink underline decoration-brand/30 underline-offset-2 hover:decoration-brand;
+  }
+  .prose-sm code {
+    @apply rounded-md bg-surface-2 px-1 py-0.5 font-mono text-[0.85em] text-ink;
+  }
+  .prose-sm pre {
+    @apply my-4 overflow-x-auto rounded-control border border-line bg-[#0c1211] p-4 font-mono text-sm text-[#e6efec];
+  }
+  .prose-sm pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
 }
 
-.btn-primary {
-  @apply bg-emerald-600 text-white hover:bg-emerald-700;
-}
-
-.btn-ghost {
-  @apply border border-zinc-300 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800;
-}
-
-.badge {
-  @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium;
-}
-
-.input {
-  @apply rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm dark:border-zinc-700 dark:bg-zinc-900;
-}
-
-.prose-sm h2 {
-  @apply mt-8 mb-2 text-xl font-semibold;
-}
-.prose-sm p,
-.prose-sm li {
-  @apply leading-relaxed;
-}
-.prose-sm code {
-  @apply rounded bg-zinc-100 px-1 py-0.5 text-[0.9em] dark:bg-zinc-800;
-}
-.prose-sm pre {
-  @apply my-3 overflow-x-auto rounded-lg bg-zinc-900 p-3 text-sm text-zinc-100;
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
 }

@@ -8,6 +8,8 @@ export const metadata: Metadata = { title: "How the score works · FirstPR" };
 const r = results as unknown as BacktestResults;
 const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)}%`);
 
+const TH = "font-mono text-xs tracking-[0.12em] text-muted uppercase";
+
 const SIGNALS: [keyof typeof DEFAULT_WEIGHTS, string, string][] = [
   [
     "newcomerMergeRate",
@@ -42,65 +44,97 @@ export default function HowItWorksPage() {
   const t = r.test;
   return (
     <article className="prose-sm mx-auto max-w-3xl space-y-6">
-      <h1 className="text-3xl font-bold">How the Merge Likelihood score works</h1>
+      <header>
+        <p className="kicker kicker-dot">Method</p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance text-ink">
+          How the Merge Likelihood score works
+        </h1>
+      </header>
       <p>
         Each signal is normalised to 0–1, multiplied by its weight, and summed to a score from 0 to 100. Every
         card shows this breakdown.
       </p>
-      <table className="card w-full text-left text-sm">
-        <thead>
-          <tr>
-            <th className="py-1">Signal</th>
-            <th>Weight</th>
-            <th>How it is measured</th>
-          </tr>
-        </thead>
-        <tbody>
-          {SIGNALS.map(([k, label, how]) => (
-            <tr key={k} className="border-t border-zinc-100 align-top dark:border-zinc-800">
-              <td className="py-2 pr-2 font-medium">{label}</td>
-              <td className="pr-2 tabular-nums">{DEFAULT_WEIGHTS[k]}</td>
-              <td>{how}</td>
+      <div className="card overflow-x-auto p-0">
+        <table className="w-full min-w-[32rem] text-left text-sm">
+          <thead>
+            <tr className={TH}>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Signal
+              </th>
+              <th scope="col" className="px-2 py-3 font-medium">
+                Weight
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                How it is measured
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {SIGNALS.map(([k, label, how]) => (
+              <tr key={k} className="border-t border-line align-top">
+                <td className="px-4 py-3 font-medium text-ink">{label}</td>
+                <td className="px-2 py-3 tabular-nums">{DEFAULT_WEIGHTS[k]}</td>
+                <td className="px-4 py-3">{how}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-      <h2>Hidden before scoring</h2>
+      <h2 className="text-balance text-ink">Hidden before scoring</h2>
       <p>
         Assigned issues, issues with an open linked PR, archived repos, repos with no push in 90 days, and
         repos whose CONTRIBUTING or README says outside PRs are closed.
       </p>
 
-      <h2>Does it work? The backtest</h2>
+      <h2 className="text-balance text-ink">Does it work? The backtest</h2>
       <p>
         We took {r.totals.issues} beginner issues closed between {r.window.from} and {r.window.to} in{" "}
         {r.totals.repos} repos, computed each issue&apos;s score using only data from before it was 3 days
         old, and checked whether a PR by a non-maintainer fixed it. Weights were tuned on 70% of repos; the
         numbers below come from the other {t.defaultWeights.repos} repos ({t.defaultWeights.issues} issues).
       </p>
-      <table className="card w-full text-left text-sm">
-        <caption className="mb-2 text-left font-medium">
-          Test split, the weights above · baseline merge rate {pct(t.appWeights.mergeRate)}
-        </caption>
-        <thead>
-          <tr>
-            <th className="py-1">Score band</th>
-            <th>Issues</th>
-            <th>Merged by a newcomer</th>
-          </tr>
-        </thead>
-        <tbody>
-          {t.appWeights.bands.map((b) => (
-            <tr key={b.label} className="border-t border-zinc-100 dark:border-zinc-800">
-              <td className="py-1">{b.label}</td>
-              <td className="tabular-nums">{b.issues}</td>
-              <td className="tabular-nums">{pct(b.rate)}</td>
+      <div className="card overflow-x-auto p-0">
+        <table className="w-full min-w-[24rem] text-left text-sm">
+          <caption className="px-4 pt-4 pb-2 text-left text-sm text-muted">
+            Test split, the weights above · baseline merge rate{" "}
+            <span className="tabular-nums">{pct(t.appWeights.mergeRate)}</span>
+          </caption>
+          <thead>
+            <tr className={TH}>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Score band
+              </th>
+              <th scope="col" className="px-2 py-3 font-medium">
+                Issues
+              </th>
+              <th scope="col" className="px-4 py-3 font-medium">
+                Merged by a newcomer
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <ul className="list-disc pl-5 text-sm">
+          </thead>
+          <tbody>
+            {t.appWeights.bands.map((b) => (
+              <tr key={b.label} className="border-t border-line">
+                <td className="px-4 py-3 text-ink">{b.label}</td>
+                <td className="px-2 py-3 tabular-nums">{b.issues}</td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-3">
+                    <span className="w-10 tabular-nums">{pct(b.rate)}</span>
+                    <span aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
+                      <span
+                        className="block h-full rounded-full bg-teal"
+                        style={{ width: `${Math.round((b.rate ?? 0) * 100)}%` }}
+                      />
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <ul className="card list-none space-y-2 text-sm">
         <li>
           AUC of the score: <strong>{t.appWeights.auc?.toFixed(3) ?? "–"}</strong> (0.5 = random, 1 = perfect
           ranking).
