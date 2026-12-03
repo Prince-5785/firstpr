@@ -26,7 +26,7 @@ export function PreviewFinder() {
   const [filters, setFilters] = useState<Filters>(INITIAL);
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setFilters((f) => ({ ...f, [k]: v }));
   return (
-    <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <FilterBar filters={filters} set={set} languages={["TypeScript", "Python"]} topics={["cli", "docs"]} />
       <div className="space-y-4">
         <NoMatches onShowAll={() => set("tab", "all")} />
@@ -57,7 +57,7 @@ export function PreviewDashboard({ data }: { data: Fixtures["dashboard"] }) {
           <SavedRow key={s.issueUrl} s={s} onStatus={noop} onRemove={noop} />
         ))}
       </ul>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {GROUPS.map(([key, label]) => (
           <PrGroupCard key={key} group={key} label={label} prs={data.prs[key]} />
         ))}
