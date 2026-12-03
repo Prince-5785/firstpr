@@ -13,11 +13,11 @@ import { DEFAULT_WEIGHTS, type ScoreKey } from "@/domain/score";
 
 // noRecentClaim has weight 0 in the app, so it is left out.
 const SIGNALS: [keyof typeof EXAMPLE_POINTS, string][] = [
-  ["issueFreshness", "Issue freshness"],
-  ["responseTime", "Maintainer response time"],
   ["newcomerMergeRate", "Newcomer merge rate"],
-  ["communityFiles", "Community files"],
+  ["responseTime", "Maintainer response time"],
   ["repoActivity", "Repo activity"],
+  ["issueFreshness", "Issue freshness"],
+  ["communityFiles", "Community files"],
 ];
 
 // Example points per signal, out of the app's real weights (sum shown as the score).
@@ -78,7 +78,7 @@ export function IssueMock() {
           </div>
           <div className="shrink-0 rounded-control border border-line bg-surface-2 px-4 py-2.5 text-center">
             <p className="font-mono text-[0.6rem] tracking-[0.14em] text-muted uppercase">Merge likelihood</p>
-            <p className="text-3xl font-bold text-ink tabular-nums">
+            <p className="text-3xl font-bold text-emerald-700 tabular-nums dark:text-emerald-300">
               {EXAMPLE_SCORE}
               <span className="text-sm font-medium text-muted">/100</span>
             </p>
@@ -211,7 +211,7 @@ export function TrackerMock() {
       tone: "text-amber-700 dark:text-amber-300",
     },
     { icon: GitPullRequest, title: "docs-site #430", status: "awaiting review", tone: "text-brand-ink" },
-    { icon: CircleDot, title: "saved: #214", status: "claimed · remind in 3d", tone: "text-muted" },
+    { icon: CircleDot, title: "saved: #214", status: "claimed · no PR yet", tone: "text-muted" },
   ];
   return (
     <div className="mock space-y-2">

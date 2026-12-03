@@ -148,7 +148,7 @@ export function FilterBar({
             key={t}
             role="tab"
             aria-selected={filters.tab === t}
-            className={`flex-1 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors ${filters.tab === t ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink"}`}
+            className={`flex-1 rounded-control px-2 py-1.5 text-sm font-medium transition-colors ${filters.tab === t ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink"}`}
             onClick={() => set("tab", t)}
           >
             {t === "for-you" ? "For You" : "All"}

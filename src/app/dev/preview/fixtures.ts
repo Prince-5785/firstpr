@@ -122,7 +122,7 @@ export function buildFixtures(now = Date.now()) {
         updatedAt: ago(2),
       },
       summary:
-        "The install section says `npm instal`. Replace it with `npm install` and check the other code blocks.",
+        "The install section says 'npm instal'. Replace it with 'npm install' and check the other code blocks.",
       likely_files: [
         { path: "README.md", why: "Contains the install section named in the issue." },
         { path: "docs/getting-started.md", why: "Repeats the same command." },

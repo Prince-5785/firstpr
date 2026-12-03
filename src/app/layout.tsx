@@ -3,7 +3,7 @@ import { JetBrains_Mono, Lexend } from "next/font/google";
 import Link from "next/link";
 import Script from "next/script";
 import { connection } from "next/server";
-import { signOut } from "@/auth";
+import { signIn, signOut } from "@/auth";
 import { Logo } from "@/components/Logo";
 import { DesktopNav, MobileNav, type NavItem } from "@/components/MobileNav";
 import { pageUser } from "./session";
@@ -24,11 +24,15 @@ export const viewport: Viewport = {
   ],
 };
 
-const nav: NavItem[] = [
+const navFor = (signedIn: boolean): NavItem[] => [
   { href: "/issues", label: "Find issues" },
   { href: "/brief", label: "Brief an issue" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/watchlist", label: "Watchlist" },
+  ...(signedIn
+    ? [
+        { href: "/dashboard", label: "Dashboard" },
+        { href: "/watchlist", label: "Watchlist" },
+      ]
+    : []),
   { href: "/guide", label: "First PR guide" },
   { href: "/how-it-works", label: "How it works" },
 ];
@@ -63,6 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // The header shows who is signed in, so every page renders per request.
   await connection();
   const user = await pageUser().catch(() => null);
+  const nav = navFor(!!user);
   const plausible = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN;
   return (
     <html lang="en" className={`${lexend.variable} ${jetbrains.variable}`}>
@@ -105,9 +110,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </form>
                 </>
               ) : (
-                <Link href="/" className="btn-primary">
-                  Sign in
-                </Link>
+                <form
+                  action={async () => {
+                    "use server";
+                    await signIn("github", { redirectTo: "/onboarding" });
+                  }}
+                >
+                  <button className="btn-primary" type="submit">
+                    Sign in
+                  </button>
+                </form>
               )}
               <MobileNav items={nav} />
             </div>

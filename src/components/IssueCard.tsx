@@ -132,7 +132,7 @@ export function IssueCard({ card, onTaken }: { card: Card; onTaken: (url: string
 
       <p className="font-mono text-[0.7rem] text-muted">
         Opened {timeAgo(card.createdAt)} · last activity {timeAgo(card.lastActivityAt)} · {card.comments}{" "}
-        comments · checked {timeAgo(checkedAt)}
+        {card.comments === 1 ? "comment" : "comments"} · checked {timeAgo(checkedAt)}
       </p>
 
       {error && (

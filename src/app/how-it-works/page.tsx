@@ -55,7 +55,7 @@ export default function HowItWorksPage() {
         card shows this breakdown.
       </p>
       <div className="card overflow-x-auto p-0">
-        <table className="w-full min-w-[32rem] text-left text-sm">
+        <table className="w-full text-left text-sm">
           <thead>
             <tr className={TH}>
               <th scope="col" className="px-4 py-3 font-medium">
@@ -64,7 +64,7 @@ export default function HowItWorksPage() {
               <th scope="col" className="px-2 py-3 font-medium">
                 Weight
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
                 How it is measured
               </th>
             </tr>
@@ -72,9 +72,12 @@ export default function HowItWorksPage() {
           <tbody>
             {SIGNALS.map(([k, label, how]) => (
               <tr key={k} className="border-t border-line align-top">
-                <td className="px-4 py-3 font-medium text-ink">{label}</td>
+                <td className="px-3 py-3 font-medium text-ink sm:px-4">
+                  {label}
+                  <span className="mt-1 block font-normal text-muted sm:hidden">{how}</span>
+                </td>
                 <td className="px-2 py-3 tabular-nums">{DEFAULT_WEIGHTS[k]}</td>
-                <td className="px-4 py-3">{how}</td>
+                <td className="hidden px-4 py-3 sm:table-cell">{how}</td>
               </tr>
             ))}
           </tbody>
@@ -97,7 +100,7 @@ export default function HowItWorksPage() {
         {t.defaultWeights.issues.toLocaleString("en-US")} issues).
       </p>
       <div className="card overflow-x-auto p-0">
-        <table className="w-full min-w-[24rem] text-left text-sm">
+        <table className="w-full text-left text-sm">
           <caption className="px-4 pt-4 pb-2 text-left text-sm text-muted">
             Test split, the weights above · baseline merge rate{" "}
             <span className="tabular-nums">{pct(t.appWeights.mergeRate)}</span>
@@ -110,7 +113,7 @@ export default function HowItWorksPage() {
               <th scope="col" className="px-2 py-3 font-medium">
                 Issues
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="hidden px-4 py-3 font-medium sm:table-cell">
                 Merged by a newcomer
               </th>
             </tr>
@@ -120,7 +123,7 @@ export default function HowItWorksPage() {
               <tr key={b.label} className="border-t border-line">
                 <td className="px-4 py-3 text-ink">{b.label}</td>
                 <td className="px-2 py-3 tabular-nums">{b.issues.toLocaleString("en-US")}</td>
-                <td className="px-4 py-3">
+                <td className="hidden px-4 py-3 sm:table-cell">
                   <div className="flex items-center gap-3">
                     <span className="w-10 tabular-nums">{pct(b.rate)}</span>
                     <span aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
