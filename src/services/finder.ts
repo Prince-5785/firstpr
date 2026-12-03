@@ -17,8 +17,11 @@ import { repoHiddenReason, scoreFromStats, type RepoStatsService } from "./repoS
 export const BEGINNER_LABELS = ["good first issue", "beginner", "easy", "first-timers-only"];
 const EXTRA_LABELS = ["help wanted"];
 export const SEARCH_TTL_MS = 10 * 60_000;
-/** The fast first response accepts searches up to this old: the 6-hourly cron keeps common languages warm. */
-export const STALE_SEARCH_MS = 7 * 3_600_000;
+/**
+ * The fast first response accepts searches up to this old. The daily cron keeps common languages warm; Vercel
+ * Hobby runs it anywhere within its hour, so two runs can be ~25 h apart.
+ */
+export const STALE_SEARCH_MS = 26 * 3_600_000;
 /** Languages whose default search the cron re-runs. */
 export const WARM_LANGUAGES = 10;
 const SIGNAL_CHECK_LIMIT = 40;

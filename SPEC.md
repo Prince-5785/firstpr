@@ -179,7 +179,7 @@ The briefing and tracker link to the relevant section at the right moment.
 - **Auth:** GitHub OAuth through NextAuth/Auth.js. The user's token is stored server-side only and **never sent to the browser**.
 - **API routes (server):** all GitHub and LLM calls happen here.
 - **DB:** Supabase Postgres for the cache and user data.
-- **Background refresh:** a Vercel Cron job every 6 h recomputes stats for the 500 most-viewed repos, using an app-level token.
+- **Background refresh:** a daily Vercel Cron job recomputes stats for the 500 most-viewed repos, using an app-level token.
 
 ```
 Browser ──> Next.js API routes ──> GitHub REST API

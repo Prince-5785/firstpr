@@ -49,7 +49,7 @@ checked only when its code exists and its tests pass (`npm run check`). Test fil
 - [x] Stored per repo: license, CoC, PR restriction, AI policy, DeepWiki
 - [x] 24 h cache; at most 20 new repos per page load, rest "score pending" and filled lazily via `GET /api/repo-stats/{o}/{r}`
 - [x] Fixture tests on recorded responses for an active, a slow and a dead repo (`repoStatsFixtures.test.ts`)
-- [x] Cron refresh of the 500 most-viewed repos every 6 h with the app token (`/api/cron/refresh-stats`, `vercel.json`)
+- [x] Cron refresh of the 500 most-viewed repos daily with the app token (`/api/cron/refresh-stats`, `vercel.json`)
 
 ## M5. F4 Difficulty
 - [x] Rule-based Easy/Medium/Hard with reasons (`difficulty.test.ts`)

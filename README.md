@@ -74,7 +74,7 @@ GitHub OAuth app callback URL: `{APP_URL}/api/auth/callback/github`.
 
 ### Deploy
 
-Deploy to Vercel with the variables above. `vercel.json` schedules the stats refresh every 6 hours
+Deploy to Vercel with the variables above. `vercel.json` schedules the stats refresh daily (the most Vercel's Hobby plan allows)
 and the digest on Mondays.
 
 ## Tests and checks

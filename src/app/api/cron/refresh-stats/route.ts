@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 /**
- * Every 6 h, with the app token: re-run the default issue search for the most common languages (so the
+ * Daily (Vercel Hobby allows one run a day), with the app token: re-run the default issue search for the most common languages (so the
  * Finder's first response skips GitHub search), then recompute stats for the 500 most-viewed repos (SPEC §6).
  */
 export const GET = route(async (req, { c }) => {

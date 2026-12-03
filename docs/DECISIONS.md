@@ -93,10 +93,10 @@ Decisions the spec left open, and why.
     sign up a stranger's address for weekly mail. Admin access used GitHub logins, which can be renamed and
     then re-registered by someone else; it now uses the numeric id (`ADMIN_GITHUB_IDS`), which never changes.
 23. **Finder answers twice: fast, then full.** The browser first asks `/api/issues?phase=fast`: searches up to
-    7 h old, cached repo stats and cached claim checks only, so no GitHub calls when the cache is warm. Cards
+    26 h old, cached repo stats and cached claim checks only, so no GitHub calls when the cache is warm. Cards
     that are not checked yet say "checking for claims…" and may include an issue that the full answer hides
     (linked PR, dead repo). The browser fills missing repo stats, then asks `phase=full`, which is the old
-    complete answer; API clients that send no phase get that one. The 6-hourly cron re-runs the default
+    complete answer; API clients that send no phase get that one. The daily cron (Hobby's limit) re-runs the default
     search for the 10 languages users pick most, with the app token, so the fast answer rarely waits for
     GitHub search. Measured with `scripts/measure-finder.ts TypeScript`: first cards in 6.5 s with an empty
     cache (6.2 s of it the GitHub search), so about 0.3 s once the cron has run; 10 ms on a repeat visit.
