@@ -77,7 +77,8 @@ export function buildFixtures(now = Date.now()) {
       url: "https://github.com/acme/parser/issues/58",
       repo: "acme/parser",
       number: 58,
-      title: "Handle empty input in tokenizer without throwing",
+      title:
+        "Fix broken Markdown link: https://github.com/example/tools/blob/78e0cfd8b6c0429a443b07fd39fa9dd53bf44d23/lib/node_modules/%40example/base/lib/main.js#L111",
       labels: ["help wanted", "bug", "typescript", "parser"],
       score: 54,
       scoreParts: parts(

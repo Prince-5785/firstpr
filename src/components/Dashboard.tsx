@@ -94,7 +94,7 @@ export function Dashboard({ publicProfile, login }: { publicProfile: boolean; lo
         >
           You claimed{" "}
           <a
-            className="link-quiet font-medium wrap-anywhere"
+            className="link-quiet font-medium wrap-anywhere [word-break:break-word]"
             href={s.issueUrl}
             target="_blank"
             rel="noreferrer"
@@ -184,7 +184,7 @@ export function SavedRow({
           href={s.issueUrl}
           target="_blank"
           rel="noreferrer"
-          className="mt-1 block link-quiet font-medium wrap-anywhere"
+          className="mt-1 block link-quiet font-medium wrap-anywhere [word-break:break-word]"
         >
           {s.title}
         </a>
@@ -245,7 +245,7 @@ export function PrGroupCard({ group, label, prs }: { group: PrGroup; label: stri
               href={pr.url}
               target="_blank"
               rel="noreferrer"
-              className="link-quiet font-medium wrap-anywhere"
+              className="link-quiet font-medium wrap-anywhere [word-break:break-word]"
             >
               {pr.title}
             </a>

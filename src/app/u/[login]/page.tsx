@@ -59,7 +59,12 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
       <ul className="space-y-3">
         {profile.prs.map((p) => (
           <li key={p.url} className="card card-hover">
-            <a href={p.url} className="link-quiet font-medium wrap-anywhere" target="_blank" rel="noreferrer">
+            <a
+              href={p.url}
+              className="link-quiet font-medium wrap-anywhere [word-break:break-word]"
+              target="_blank"
+              rel="noreferrer"
+            >
               {p.title}
             </a>
             <p className="mt-1 font-mono text-xs text-muted tabular-nums">

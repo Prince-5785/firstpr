@@ -150,7 +150,7 @@ export function BriefingArticle({
             href={b.issue.url}
             target="_blank"
             rel="noreferrer"
-            className="wrap-anywhere transition-colors hover:text-brand-ink"
+            className="wrap-anywhere [word-break:break-word] transition-colors hover:text-brand-ink"
           >
             {b.issue.title}
           </a>
@@ -222,7 +222,7 @@ export function BriefingArticle({
                   href={p.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="link-quiet wrap-anywhere text-brand-ink"
+                  className="link-quiet wrap-anywhere [word-break:break-word] text-brand-ink"
                 >
                   {p.title}
                 </a>{" "}
