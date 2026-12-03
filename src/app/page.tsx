@@ -80,7 +80,7 @@ const FEATURES = [
 const FLOW = [
   { icon: Lock, title: "GitHub", sub: "read-only access", caption: "public issue data" },
   { icon: null, title: "FirstPR", sub: "checks · scores · briefs", caption: "scores + briefing" },
-  { icon: UserRound, title: "You", sub: "pick, claim, open the PR", caption: "you write the code" },
+  { icon: UserRound, title: "You", sub: "you write the code", caption: "you write the code" },
 ];
 
 export default async function Home() {
@@ -148,10 +148,10 @@ export default async function Home() {
             {num(r.totals.issues)} issues backtested · {num(r.totals.repos)} repos
           </p>
 
-          <div className="mt-14 grid gap-x-10 gap-y-16 md:grid-cols-2">
+          <div className="mt-14 grid gap-x-10 gap-y-16 md:grid-cols-2 md:grid-rows-[repeat(4,auto)]">
             {FEATURES.map((f) => (
-              <article key={f.title} className="space-y-5">
-                {f.mock}
+              <article key={f.title} className="row-span-2 grid grid-rows-subgrid gap-y-5">
+                <div className="[&>*]:h-full">{f.mock}</div>
                 <div className="space-y-2">
                   <h3 className="text-xl font-semibold tracking-tight">{f.title}</h3>
                   <p className="max-w-prose text-sm leading-relaxed text-muted sm:text-base">{f.body}</p>
@@ -213,7 +213,7 @@ export default async function Home() {
       </section>
 
       {/* Proof */}
-      <section aria-labelledby="proof" className="full-bleed py-20 sm:py-28">
+      <section aria-labelledby="proof" className="full-bleed pt-20 pb-10 sm:pt-28 sm:pb-12">
         <div className="container-page">
           <p className="kicker kicker-dot">Backtested, not promised</p>
           <h2 id="proof" className="mt-4 max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">
@@ -224,13 +224,15 @@ export default async function Home() {
             scored with only the data available when it was 3 days old. Numbers below are from the held-out{" "}
             {r.test.appWeights.issues} issues.
           </p>
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+          <div className="mt-12 grid gap-5 lg:grid-cols-3">
             {proof.map((p) => (
               <div key={p.label} className="card flex flex-col">
                 <p className="kicker">{p.label}</p>
                 <p className="mt-4 flex items-baseline gap-2">
-                  <span className="text-5xl font-bold tracking-tight text-brand tabular-nums">{p.big}</span>
-                  <span className="font-mono text-sm text-muted tabular-nums">{p.vs}</span>
+                  <span className="text-5xl font-bold tracking-tight whitespace-nowrap text-brand tabular-nums">
+                    {p.big}
+                  </span>
+                  <span className="font-mono text-sm whitespace-nowrap text-muted tabular-nums">{p.vs}</span>
                 </p>
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-body">{p.body}</p>
                 <Link

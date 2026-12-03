@@ -59,19 +59,56 @@ export function OnboardingForm() {
       </div>
     );
   return (
+    <OnboardingFields
+      languages={languages}
+      onLanguages={setLanguages}
+      topics={topics}
+      onTopics={setTopics}
+      difficulty={difficulty}
+      onDifficulty={setDifficulty}
+      error={error}
+      saving={state === "saving"}
+      onSave={save}
+    />
+  );
+}
+
+/** Presentational body, split out so /dev/preview renders the real markup from fixtures. */
+export function OnboardingFields({
+  languages,
+  onLanguages,
+  topics,
+  onTopics,
+  difficulty,
+  onDifficulty,
+  error,
+  saving,
+  onSave,
+}: {
+  languages: string[];
+  onLanguages: (v: string[]) => void;
+  topics: string[];
+  onTopics: (v: string[]) => void;
+  difficulty: string;
+  onDifficulty: (v: string) => void;
+  error: string | null;
+  saving: boolean;
+  onSave: () => void;
+}) {
+  return (
     <fieldset className="card space-y-5">
       <legend className="sr-only">Your languages, interests and difficulty</legend>
       <ChipsInput
         label="Languages (top 5 from your repos)"
         values={languages}
-        onChange={setLanguages}
+        onChange={onLanguages}
         placeholder="Add a language and press Enter"
         suggestions={KNOWN_LANGUAGES}
       />
       <ChipsInput
         label="Interests (top 10 topics from your stars)"
         values={topics}
-        onChange={setTopics}
+        onChange={onTopics}
         placeholder="e.g. react, cli, ml"
       />
       <div className="space-y-1.5">
@@ -82,7 +119,7 @@ export function OnboardingForm() {
           id="difficulty"
           className="input w-full sm:w-48"
           value={difficulty}
-          onChange={(e) => setDifficulty(e.target.value)}
+          onChange={(e) => onDifficulty(e.target.value)}
         >
           <option value="any">Any</option>
           <option value="easy">Easy</option>
@@ -95,8 +132,8 @@ export function OnboardingForm() {
           {error}
         </p>
       )}
-      <button className="btn-primary" onClick={save} disabled={state === "saving" || languages.length === 0}>
-        {state === "saving" ? "Saving…" : "Show me issues"}
+      <button className="btn-primary" onClick={onSave} disabled={saving || languages.length === 0}>
+        {saving ? "Saving…" : "Show me issues"}
       </button>
       {languages.length === 0 && <p className="text-sm text-muted">Add at least one language.</p>}
     </fieldset>

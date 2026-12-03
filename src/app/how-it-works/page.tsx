@@ -89,10 +89,12 @@ export default function HowItWorksPage() {
 
       <h2 className="text-balance text-ink">Does it work? The backtest</h2>
       <p>
-        We took {r.totals.issues} beginner issues closed between {r.window.from} and {r.window.to} in{" "}
-        {r.totals.repos} repos, computed each issue&apos;s score using only data from before it was 3 days
-        old, and checked whether a PR by a non-maintainer fixed it. Weights were tuned on 70% of repos; the
-        numbers below come from the other {t.defaultWeights.repos} repos ({t.defaultWeights.issues} issues).
+        We took {r.totals.issues.toLocaleString("en-US")} beginner issues closed between {r.window.from} and{" "}
+        {r.window.to} in {r.totals.repos.toLocaleString("en-US")} repos, computed each issue&apos;s score
+        using only data from before it was 3 days old, and checked whether a PR by a non-maintainer fixed it.
+        Weights were tuned on 70% of repos; the numbers below come from the other{" "}
+        {t.defaultWeights.repos.toLocaleString("en-US")} repos (
+        {t.defaultWeights.issues.toLocaleString("en-US")} issues).
       </p>
       <div className="card overflow-x-auto p-0">
         <table className="w-full min-w-[24rem] text-left text-sm">
@@ -117,7 +119,7 @@ export default function HowItWorksPage() {
             {t.appWeights.bands.map((b) => (
               <tr key={b.label} className="border-t border-line">
                 <td className="px-4 py-3 text-ink">{b.label}</td>
-                <td className="px-2 py-3 tabular-nums">{b.issues}</td>
+                <td className="px-2 py-3 tabular-nums">{b.issues.toLocaleString("en-US")}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <span className="w-10 tabular-nums">{pct(b.rate)}</span>

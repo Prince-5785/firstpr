@@ -58,7 +58,7 @@ export function IssueMock() {
       </figcaption>
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
         <span className="kicker kicker-dot">Example issue card</span>
-        <span className="font-mono text-[0.65rem] tracking-[0.14em] text-muted uppercase">checked live</span>
+        <span className="font-mono text-[0.65rem] tracking-[0.14em] text-muted uppercase">example</span>
       </div>
       <div className="space-y-5 p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
@@ -119,8 +119,8 @@ export function WeightsMock() {
           <Bar value={DEFAULT_WEIGHTS[key]} max={max} tone="bg-teal" />
         </div>
       ))}
-      <p className="pt-1 font-mono text-[0.65rem] tracking-[0.12em] text-muted uppercase">
-        tuned on 70% of repos · tested on the rest
+      <p className="pt-1 font-mono text-[0.65rem] tracking-[0.12em] text-balance text-muted uppercase">
+        tuned on 70% · tested on 30%
       </p>
     </div>
   );
@@ -157,7 +157,7 @@ export function LiveCheckMock() {
           </li>
         ))}
       </ul>
-      <p className="pt-1 font-mono text-[0.65rem] tracking-[0.12em] text-muted uppercase">
+      <p className="pt-1 font-mono text-[0.65rem] tracking-[0.12em] text-balance text-muted uppercase">
         3 hidden · 1 shown · re-checked on open
       </p>
     </div>
@@ -227,8 +227,8 @@ export function TrackerMock() {
           </li>
         ))}
       </ul>
-      <p className="pt-1 font-mono text-[0.65rem] tracking-[0.12em] text-muted uppercase">
-        watchlist · up to 10 repos · weekly digest
+      <p className="pt-1 font-mono text-[0.65rem] tracking-[0.12em] text-balance text-muted uppercase">
+        watchlist · 10 repos · weekly
       </p>
     </div>
   );

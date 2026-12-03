@@ -101,206 +101,223 @@ export function BriefView({ initialUrl }: { initialUrl: string }) {
       )}
 
       {data && b && (
-        <article className="space-y-6">
-          {data.status && !data.status.available && (
-            <p
-              role="status"
-              className="rounded-control bg-red-50 p-3 font-medium text-red-700 dark:bg-red-950 dark:text-red-300"
-            >
-              {TAKEN_LABELS[data.status.reason ?? ""] ?? "This issue is no longer free"}. Consider another
-              issue.
-            </p>
-          )}
-          <header className="space-y-2">
-            <p className="kicker kicker-dot normal-case tracking-wide">
-              {b.issue.repo} <span className="tabular-nums">#{b.issue.number}</span>
-            </p>
-            <h2 className="text-2xl font-bold text-balance text-ink">
-              <a
-                href={b.issue.url}
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-brand-ink"
-              >
-                {b.issue.title}
-              </a>
-            </h2>
-            <p className="rounded-control bg-amber-100 p-2 font-mono text-[0.7rem] text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-              AI-generated, verify before acting. Model {b.model} · {data.cached ? "cached" : "fresh"} ·
-              generated {timeAgo(b.generated_at)} · {data.remainingToday} briefings left today
-            </p>
-          </header>
-
-          <Section title="Summary">
-            <p className="whitespace-pre-line">{b.summary}</p>
-          </Section>
-
-          <Section title="Files to read">
-            {b.files_confident ? (
-              <ul className="space-y-3">
-                {b.likely_files.map((f) => (
-                  <li key={f.path}>
-                    <a
-                      className="font-mono text-sm break-all text-brand-ink hover:underline"
-                      href={`https://github.com/${b.issue.repo}/blob/HEAD/${f.path}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {f.path}
-                    </a>
-                    <p className="text-sm text-muted">{f.why}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>
-                Couldn&apos;t find the files confidently. Ask the maintainer where to start, or search the
-                repo for the names in the issue.
-              </p>
-            )}
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
-              <span className="text-muted">Were these the right files?</span>
-              <button
-                aria-label="Yes, right files"
-                aria-pressed={feedback === true}
-                className="btn-ghost"
-                onClick={() => sendFeedback(true)}
-              >
-                <ThumbsUp className="size-4" aria-hidden="true" />
-              </button>
-              <button
-                aria-label="No, wrong files"
-                aria-pressed={feedback === false}
-                className="btn-ghost"
-                onClick={() => sendFeedback(false)}
-              >
-                <ThumbsDown className="size-4" aria-hidden="true" />
-              </button>
-              {feedback !== null && <span className="text-muted">Thanks!</span>}
-            </div>
-          </Section>
-
-          {b.similar_prs.length > 0 && (
-            <Section title="Similar merged PRs">
-              <ul className="list-disc space-y-1 pl-5 text-sm">
-                {b.similar_prs.map((p) => (
-                  <li key={p.url}>
-                    <a
-                      href={p.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-brand-ink hover:underline"
-                    >
-                      {p.title}
-                    </a>{" "}
-                    <span className="font-mono text-xs text-muted">touched {p.file}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          <Section title="Rules">
-            <ul className="space-y-1 text-sm">
-              <li className="flex items-start gap-2">
-                {b.rules.assignmentRequired && (
-                  <TriangleAlert
-                    className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
-                    aria-hidden="true"
-                  />
-                )}
-                {b.rules.assignmentRequired
-                  ? "Get assigned before opening a PR."
-                  : "No explicit assignment rule found. Commenting first is still polite."}
-              </li>
-              {b.rules.testCommand && (
-                <li>
-                  Test command: <code className="font-mono text-xs">{b.rules.testCommand}</code>
-                </li>
-              )}
-              {b.rules.commitFormat && <li>Commits: {b.rules.commitFormat}</li>}
-              {b.rules.aiPolicy && <li>AI policy: {b.rules.aiPolicy}</li>}
-            </ul>
-            <p className="mt-2 text-xs">
-              <Link href="/guide#claim" className="text-brand-ink underline">
-                How to claim an issue politely
-              </Link>
-            </p>
-          </Section>
-
-          <Section title="Setup">
-            <ol className="list-decimal space-y-1 pl-5 text-sm">
-              {b.setup_steps.map((s) => (
-                <li key={s}>
-                  <code className="font-mono text-xs break-all">{s}</code>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-2 text-xs">
-              <Link href="/guide#workflow" className="text-brand-ink underline">
-                Fork → branch → commit → PR, step by step
-              </Link>
-            </p>
-          </Section>
-
-          <Section title="Plan">
-            <ol className="list-decimal space-y-1 pl-5 text-sm">
-              {b.plan.map((s) => (
-                <li key={s}>{s}</li>
-              ))}
-            </ol>
-            <p className="mt-2 text-xs text-muted">
-              FirstPR explains; you write the code. Understand every line you submit.
-            </p>
-          </Section>
-
-          {b.questions_to_ask_maintainer.length > 0 && (
-            <Section title="Questions for the maintainer">
-              <ul className="list-disc space-y-1 pl-5 text-sm">
-                {b.questions_to_ask_maintainer.map((q) => (
-                  <li key={q}>{q}</li>
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          <Section title="Draft claim comment">
-            <p className="mb-2 text-xs text-muted">Copy it. FirstPR never posts for you.</p>
-            <pre className="whitespace-pre-wrap rounded-control bg-surface-2 p-3 font-mono text-xs text-body">
-              {b.claim_comment_draft}
-            </pre>
-            <button
-              className="btn-ghost mt-2"
-              onClick={async () => {
-                await navigator.clipboard.writeText(b.claim_comment_draft);
-                setCopied(true);
-              }}
-            >
-              {copied ? (
-                <Check className="size-4" aria-hidden="true" />
-              ) : (
-                <Copy className="size-4" aria-hidden="true" />
-              )}
-              {copied ? "Copied" : "Copy"}
-            </button>
-          </Section>
-
-          {b.deepwiki_url && (
-            <p className="text-sm text-body">
-              For architecture-level reading:{" "}
-              <a
-                href={b.deepwiki_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-brand-ink underline"
-              >
-                DeepWiki page for {b.issue.repo} <ArrowUpRight className="size-4" aria-hidden="true" />
-              </a>
-            </p>
-          )}
-        </article>
+        <BriefingArticle
+          data={data}
+          feedback={feedback}
+          onFeedback={sendFeedback}
+          copied={copied}
+          onCopy={async () => {
+            await navigator.clipboard.writeText(b.claim_comment_draft);
+            setCopied(true);
+          }}
+        />
       )}
     </div>
+  );
+}
+
+/** The briefing body, split out so /dev/preview renders the real markup from fixtures. */
+export function BriefingArticle({
+  data,
+  feedback,
+  onFeedback,
+  copied,
+  onCopy,
+}: {
+  data: BriefingResponse;
+  feedback: boolean | null;
+  onFeedback: (helpful: boolean) => void;
+  copied: boolean;
+  onCopy: () => void;
+}) {
+  const b = data.briefing;
+  return (
+    <article className="space-y-6">
+      {data.status && !data.status.available && (
+        <p
+          role="status"
+          className="rounded-control bg-red-50 p-3 font-medium text-red-700 dark:bg-red-950 dark:text-red-300"
+        >
+          {TAKEN_LABELS[data.status.reason ?? ""] ?? "This issue is no longer free"}. Consider another issue.
+        </p>
+      )}
+      <header className="space-y-2">
+        <p className="kicker kicker-dot normal-case tracking-wide">
+          {b.issue.repo} <span className="tabular-nums">#{b.issue.number}</span>
+        </p>
+        <h2 className="text-2xl font-bold text-balance text-ink">
+          <a
+            href={b.issue.url}
+            target="_blank"
+            rel="noreferrer"
+            className="transition-colors hover:text-brand-ink"
+          >
+            {b.issue.title}
+          </a>
+        </h2>
+        <p className="rounded-control bg-amber-100 p-2 font-mono text-[0.7rem] text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          AI-generated, verify before acting. Model {b.model} · {data.cached ? "cached" : "fresh"} · generated{" "}
+          {timeAgo(b.generated_at)} · {data.remainingToday} briefings left today
+        </p>
+      </header>
+
+      <Section title="Summary">
+        <p className="whitespace-pre-line">{b.summary}</p>
+      </Section>
+
+      <Section title="Files to read">
+        {b.files_confident ? (
+          <ul className="space-y-3">
+            {b.likely_files.map((f) => (
+              <li key={f.path}>
+                <a
+                  className="font-mono text-sm break-all text-brand-ink hover:underline"
+                  href={`https://github.com/${b.issue.repo}/blob/HEAD/${f.path}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {f.path}
+                </a>
+                <p className="text-sm text-muted">{f.why}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>
+            Couldn&apos;t find the files confidently. Ask the maintainer where to start, or search the repo
+            for the names in the issue.
+          </p>
+        )}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
+          <span className="text-muted">Were these the right files?</span>
+          <button
+            aria-label="Yes, right files"
+            aria-pressed={feedback === true}
+            className="btn-ghost"
+            onClick={() => onFeedback(true)}
+          >
+            <ThumbsUp className="size-4" aria-hidden="true" />
+          </button>
+          <button
+            aria-label="No, wrong files"
+            aria-pressed={feedback === false}
+            className="btn-ghost"
+            onClick={() => onFeedback(false)}
+          >
+            <ThumbsDown className="size-4" aria-hidden="true" />
+          </button>
+          {feedback !== null && <span className="text-muted">Thanks!</span>}
+        </div>
+      </Section>
+
+      {b.similar_prs.length > 0 && (
+        <Section title="Similar merged PRs">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {b.similar_prs.map((p) => (
+              <li key={p.url}>
+                <a href={p.url} target="_blank" rel="noreferrer" className="text-brand-ink hover:underline">
+                  {p.title}
+                </a>{" "}
+                <span className="font-mono text-xs text-muted">touched {p.file}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section title="Rules">
+        <ul className="space-y-1 text-sm">
+          <li className="flex items-start gap-2">
+            {b.rules.assignmentRequired && (
+              <TriangleAlert
+                className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300"
+                aria-hidden="true"
+              />
+            )}
+            {b.rules.assignmentRequired
+              ? "Get assigned before opening a PR."
+              : "No explicit assignment rule found. Commenting first is still polite."}
+          </li>
+          {b.rules.testCommand && (
+            <li>
+              Test command: <code className="font-mono text-xs">{b.rules.testCommand}</code>
+            </li>
+          )}
+          {b.rules.commitFormat && <li>Commits: {b.rules.commitFormat}</li>}
+          {b.rules.aiPolicy && <li>AI policy: {b.rules.aiPolicy}</li>}
+        </ul>
+        <p className="mt-2 text-xs">
+          <Link href="/guide#claim" className="text-brand-ink underline">
+            How to claim an issue politely
+          </Link>
+        </p>
+      </Section>
+
+      <Section title="Setup">
+        <ol className="list-decimal space-y-1 pl-5 text-sm">
+          {b.setup_steps.map((s) => (
+            <li key={s}>
+              <code className="font-mono text-xs break-all">{s}</code>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-2 text-xs">
+          <Link href="/guide#workflow" className="text-brand-ink underline">
+            Fork → branch → commit → PR, step by step
+          </Link>
+        </p>
+      </Section>
+
+      <Section title="Plan">
+        <ol className="list-decimal space-y-1 pl-5 text-sm">
+          {b.plan.map((s) => (
+            <li key={s}>{s}</li>
+          ))}
+        </ol>
+        <p className="mt-2 text-xs text-muted">
+          FirstPR explains; you write the code. Understand every line you submit.
+        </p>
+      </Section>
+
+      {b.questions_to_ask_maintainer.length > 0 && (
+        <Section title="Questions for the maintainer">
+          <ul className="list-disc space-y-1 pl-5 text-sm">
+            {b.questions_to_ask_maintainer.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section title="Draft claim comment">
+        <p className="mb-2 text-xs text-muted">Copy it. FirstPR never posts for you.</p>
+        <pre className="whitespace-pre-wrap rounded-control bg-surface-2 p-3 font-mono text-xs text-body">
+          {b.claim_comment_draft}
+        </pre>
+        <button className="btn-ghost mt-2" onClick={onCopy}>
+          {copied ? (
+            <Check className="size-4" aria-hidden="true" />
+          ) : (
+            <Copy className="size-4" aria-hidden="true" />
+          )}
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </Section>
+
+      {b.deepwiki_url && (
+        <p className="text-sm text-body">
+          For architecture-level reading:{" "}
+          <a
+            href={b.deepwiki_url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 text-brand-ink underline"
+          >
+            DeepWiki page for {b.issue.repo} <ArrowUpRight className="size-4" aria-hidden="true" />
+          </a>
+        </p>
+      )}
+    </article>
   );
 }
 

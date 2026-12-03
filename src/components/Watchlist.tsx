@@ -48,6 +48,49 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
   }
 
   return (
+    <WatchlistView
+      repos={repos}
+      draft={draft}
+      onDraft={setDraft}
+      onAdd={() => void add()}
+      onRemove={remove}
+      mail={mail}
+      onMail={setMail}
+      optIn={optIn}
+      onOptIn={setOptIn}
+      onSaveDigest={saveDigest}
+      msg={msg}
+    />
+  );
+}
+
+/** Presentational body, split out so /dev/preview renders the real markup from fixtures. */
+export function WatchlistView({
+  repos,
+  draft,
+  onDraft,
+  onAdd,
+  onRemove,
+  mail,
+  onMail,
+  optIn,
+  onOptIn,
+  onSaveDigest,
+  msg,
+}: {
+  repos: string[];
+  draft: string;
+  onDraft: (v: string) => void;
+  onAdd: () => void;
+  onRemove: (repo: string) => void;
+  mail: string;
+  onMail: (v: string) => void;
+  optIn: boolean;
+  onOptIn: (v: boolean) => void;
+  onSaveDigest: () => void;
+  msg: string | null;
+}) {
+  return (
     <div className="space-y-6">
       <section className="card space-y-3">
         <div className="flex items-center justify-between">
@@ -71,7 +114,7 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
               >
                 {r}
               </a>
-              <button className="btn-ghost" onClick={() => remove(r)} aria-label={`Unfollow ${r}`}>
+              <button className="btn-ghost" onClick={() => onRemove(r)} aria-label={`Unfollow ${r}`}>
                 Remove
               </button>
             </li>
@@ -81,7 +124,7 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
           className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void add();
+            onAdd();
           }}
         >
           <label htmlFor="repo" className="sr-only">
@@ -92,7 +135,7 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
             className="input flex-1"
             placeholder="owner/repo"
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => onDraft(e.target.value)}
           />
           <button className="btn-primary" disabled={!draft || repos.length >= 10}>
             Follow
@@ -106,7 +149,7 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
           unsubscribe in every email.
         </p>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={optIn} onChange={(e) => setOptIn(e.target.checked)} /> Send me the
+          <input type="checkbox" checked={optIn} onChange={(e) => onOptIn(e.target.checked)} /> Send me the
           weekly digest
         </label>
         <label htmlFor="email" className="block text-sm font-medium text-ink">
@@ -117,10 +160,10 @@ export function Watchlist({ email, digestOptIn }: { email: string | null; digest
           type="email"
           className="input w-full"
           value={mail}
-          onChange={(e) => setMail(e.target.value)}
+          onChange={(e) => onMail(e.target.value)}
           placeholder="you@example.com"
         />
-        <button className="btn-primary" onClick={saveDigest} disabled={optIn && !mail}>
+        <button className="btn-primary" onClick={onSaveDigest} disabled={optIn && !mail}>
           Save digest settings
         </button>
       </section>
