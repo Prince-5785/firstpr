@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["icn1"],
   "crons": [
     { "path": "/api/cron/refresh-stats", "schedule": "0 */6 * * *" },
     { "path": "/api/cron/digest", "schedule": "0 9 * * 1" }
